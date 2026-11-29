@@ -5801,12 +5801,14 @@ body.nlnoscroll { overflow: hidden; }
   }
   // 유형별 대표 차(1위)는 16유형끼리 겹치지 않게 — 점수가 가장 확실한 유형부터 차를 하나씩 배정
   const MBREP = {};
+  // 11/30 동준 님: 1위(대표 차)에는 중국 브랜드 차를 되도록 두지 않음 — 2위부터는 점수 순 그대로
+  const MBNO1 = /^(BYD|지커)$/;
   function mbRepList(type, n, bud) {
     const key = (bud || 0) + '|' + mbBudPool(bud).length;
     if (!MBREP[key]) {
       const L = {}; MBTYPES.forEach((t) => { L[t] = mbFitList(t, 9999, bud).filter(([r]) => !r.legend); });
       const rep = {}, used = new Set();
-      for (let i = 0; i < 16; i++) { let best = null; MBTYPES.forEach((t) => { if (rep[t]) return; const c = L[t].find(([r]) => !used.has(modelKey(r))); if (c && (!best || c[1].sc > best[1][1].sc)) best = [t, c]; }); if (!best) break; rep[best[0]] = best[1]; used.add(modelKey(best[1][0])); }
+      for (let i = 0; i < 16; i++) { let best = null; MBTYPES.forEach((t) => { if (rep[t]) return; const c = L[t].find(([r]) => !used.has(modelKey(r)) && !MBNO1.test(r.mk)); if (c && (!best || c[1].sc > best[1][1].sc)) best = [t, c]; }); if (!best) break; rep[best[0]] = best[1]; used.add(modelKey(best[1][0])); }
       MBREP[key] = { L, rep };
     }
     const { L, rep } = MBREP[key]; const r0 = rep[type]; if (!r0) return L[type].slice(0, n);
@@ -6492,6 +6494,7 @@ body.nlnoscroll { overflow: hidden; }
 
   // ------------------------------------------------------------------ 홈
   const UPDATES = [
+    ['11.30', '차 MBTI 유형별 1위 추천은 중국 브랜드 차를 빼고 골라요 (2위부터는 점수 순 그대로)'],
     ['11.29', '차 사진 번호판 가림 — 차 사진에 다른 사람 차 번호판이 보이던 251장을 모자이크한 사진으로 바꿨어요'],
     ['11.29', '신차·부분변경 반영 — 전기 GLB, i7 M70, 카이엔 터보 일렉트릭, 스타리아 하이브리드가 새로 들어왔고, 7시리즈·GLE·GLS 부분변경 가격과 디 올 뉴 아반떼·투싼·그랜저 새 사진으로 바꿨어요'],
     ['11.29', '오너 한줄평 — 단종된 차(이전 세대) 화면에도 한줄평 칸이 생겼어요. 예전에 탔던 차도 남겨 주세요'],
