@@ -3802,7 +3802,6 @@ body.nlnoscroll { overflow: hidden; }
   }
   // 선수 첫 화면(새 화면) — 시세 칸 바로 아래 '오너 한줄평' 칸
   function nlRvCard(box, r) {
-    if (r.legend) return;
     const c = el('div', 'nlrv'); const at = box.querySelector('.nlinfo'), acts = box.querySelector('.nlacts');
     if (at) at.after(c); else if (acts) box.insertBefore(c, acts); else box.appendChild(c);
     c.appendChild(el('div', 'nlrvbar')).innerHTML = '<i></i><i></i><i></i><i></i>';
@@ -3869,7 +3868,6 @@ body.nlnoscroll { overflow: hidden; }
   }
   setTimeout(() => { try { rvNotify(); } catch (e) {} }, 2500);
   function reviewPanel(box, r) {
-    if (r.legend) return;
     const W = box.appendChild(el('div', 'pmoney prev'));
     const h = W.appendChild(el('div', 'rvh')); h.appendChild(el('h4', null, '💬 오너 한줄평'));
     const wb = h.appendChild(btnEl('chip sm gold', '✍️ 한줄평 남기기', () => openReview(r, () => renderProfile())));
