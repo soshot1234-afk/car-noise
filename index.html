@@ -6112,7 +6112,7 @@ body.nlnoscroll { overflow: hidden; }
     c.appendChild(el('b', 'mbtype jal', t));
     c.appendChild(el('p', 'mbnick jal', info[0]));
     c.appendChild(el('p', 'mbdesc', info[1]));
-    c.appendChild(el('p', 'note', `카 스쿼드로 치면 ⚽ ${info[2]} 체질 · 대표 차: ${mbExamples(t, 3).join(', ')}`));
+    c.appendChild(el('p', 'note', `카 스쿼드로 치면 ⚽ ${info[2]} 체질`));
     const ax = c.appendChild(el('div', 'mbaxes'));
     MBAX.forEach(([a, b, la, lb], i) => {
       const p = M.result.pct ? M.result.pct[i] : (t[i] === a ? 100 : 0); const row = ax.appendChild(el('div', 'mbax'));
