@@ -5824,7 +5824,8 @@ body.nlnoscroll { overflow: hidden; }
   const salesOf = (r) => SALES26[r.mk + '|' + r.md] || 0;
   function mbFitList(type, n, bud) {
     const seen = new Set();
-    return mbBudPool(bud).map((r) => [r, fitScore(r, type)]).sort((x, y) => Math.round(y[1].sc * 10) - Math.round(x[1].sc * 10) || salesOf(y[0]) - salesOf(x[0])).filter(([r]) => { const k = modelKey(r); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, n);
+    const tv = mbTypeTaste(type); // 12/01: 유형 순위도 같은 취향 점수(픽업·새 차·경차 보정 포함)로
+    return mbBudPool(bud).map((r) => [r, tasteScore(r, tv)]).sort((x, y) => Math.round(y[1].sc * 10) - Math.round(x[1].sc * 10) || salesOf(y[0]) - salesOf(x[0])).filter(([r]) => { const k = modelKey(r); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, n);
   }
   // 유형별 대표 차(1위)는 16유형끼리 겹치지 않게 — 점수가 가장 확실한 유형부터 차를 하나씩 배정
   const MBREP = {};
@@ -6171,6 +6172,7 @@ body.nlnoscroll { overflow: hidden; }
     sc += elec ? 1.2 * e : hyb ? (e > 0 ? 0.6 * e : 0) : (e > 0 ? -1.6 * e : 0.2 * -e);
     const f = Math.max(0, v.재미 || 0); sc += (r.fun ? 0.6 * f : 0) + (/쿠페|컨버터블/.test(r.body) ? 0.3 * f : 0);
     if (r.body === '픽업') sc -= 3;
+    if (r.body === '경차') sc -= 0.6; // 경차는 연비·실속만으로 줄줄이 1위가 되지 않게
     sc += isNaN(r._ovr) ? -1 : (r._ovr - 60) / 15 * 0.6;
     if (!FITAVG.has(r.id)) FITAVG.set(r.id, MBTYPES.reduce((a, t) => a + fitBase(r, t).sc, 0) / 16);
     parts.sort((x, y) => y[1] - x[1]);
