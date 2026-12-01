@@ -255,29 +255,30 @@ function admConfigPublic() {
 
 
 // ---------------------------------------------------------------- 차 MBTI '둘이 같이' 결과 우편함 (11/24)
-// 링크로 같이 할 때 상대의 결과(유형·축 %)만 잠깐 맡아 둡니다. 이름은 받지 않고, 7일 지나면 지웁니다.
+// 링크로 같이 할 때 상대의 결과(유형·축 %·답별 취향 점수)만 잠깐 맡아 둡니다. 이름은 받지 않고, 7일 지나면 지웁니다.
 var DUO_TAB = 'duo';
 var DUO_TYPES = /^[EI][SN][TF][JP]$/;
 function duoSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(); var sh = ss.getSheetByName(DUO_TAB);
-  if (!sh) { sh = ss.insertSheet(DUO_TAB); sh.appendRow(['time', 'room', 'tb', 'pb']); }
+  if (!sh) { sh = ss.insertSheet(DUO_TAB); sh.appendRow(['time', 'room', 'tb', 'pb', 'vb']); }
   return sh;
 }
 function duoRoomOk(room) { return typeof room === 'string' && /^[a-z0-9]{6,10}$/.test(room); }
 function duoRead(room) {
   if (!duoRoomOk(room)) return { ok: false };
   var v = duoSheet().getDataRange().getValues();
-  for (var i = v.length - 1; i >= 1; i--) if (String(v[i][1]) === room) return { ok: true, tb: String(v[i][2]), pb: String(v[i][3]).split('.').map(Number) };
+  for (var i = v.length - 1; i >= 1; i--) if (String(v[i][1]) === room) return { ok: true, tb: String(v[i][2]), pb: String(v[i][3]).split('.').map(Number), vb: String(v[i][4] || '') };
   return { ok: true, tb: '' };
 }
 function duoWrite(b) {
   if (!duoRoomOk(b.room) || !DUO_TYPES.test(String(b.tb || '')) || !Array.isArray(b.pb) || b.pb.length !== 4) return { ok: false };
   var pb = b.pb.map(function (x) { x = Math.round(Number(x)); return isNaN(x) ? 50 : Math.max(0, Math.min(100, x)); });
+  var vb = String(b.vb || ''); if (!/^-?\d+(\.-?\d+){7}$/.test(vb) || vb.length > 60) vb = ''; // 12/01: 답별 취향 점수(8칸, ×10 정수) — 없거나 이상하면 빈칸
   var lock = LockService.getScriptLock(); lock.waitLock(5000);
   try {
     var sh = duoSheet(), v = sh.getDataRange().getValues(), cut = Date.now() - 7 * 864e5;
     for (var i = v.length - 1; i >= 1; i--) { var t = v[i][0] instanceof Date ? v[i][0].getTime() : Number(v[i][0]); if (String(v[i][1]) === b.room) return { ok: true, dup: true }; if (t && t < cut) sh.deleteRow(i + 1); }
-    sh.appendRow([new Date(), b.room, b.tb, pb.join('.')]);
+    sh.appendRow([new Date(), b.room, b.tb, pb.join('.'), vb]);
     return { ok: true };
   } finally { lock.releaseLock(); }
 }
