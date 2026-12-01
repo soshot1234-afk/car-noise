@@ -2,6 +2,7 @@
 <html lang="ko"><head>
 <script>/* 예전 주소(carsquad.pages.dev)에서 넘어온 기록 받기: 새 주소에 없는 것만 채움 */(function(){var m=location.hash.match(/^#cs_move=([\w-]+)(?:&cs_h=(.*))?$/);if(!m)return;try{var b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';var d=JSON.parse(decodeURIComponent(escape(atob(b))));for(var k in d){if(localStorage.getItem(k)==null)localStorage.setItem(k,d[k]);}localStorage.setItem('cs_moved',new Date().toISOString().slice(0,10));}catch(e){}history.replaceState(null,'',location.pathname+location.search+(m[2]?'#'+decodeURIComponent(m[2]):''));})();</script>
 <script>/* 예전 주소(깃허브·carrodor)로 오면 새 주소로 이동 */(function(){var h=location.hostname,p=location.pathname;if(/github\.io$/.test(h)){p=p.replace(/^\/car-noise/,'');}else if(!/(^|\.)carrodor\.pages\.dev$|^carsquad\.pages\.dev$/.test(h)){return;}location.replace('https://carsquad.kr'+p+location.search+location.hash);})();</script>
+<script>/* 둘이 같이 카톡 링크(?tab=play&duo=…)로 들어오면 # 주소로 옮겨서 받는 화면을 엶 */(function(){var q=location.search;if(!/[?&]duo=/.test(q))return;history.replaceState(null,'',location.pathname+'#'+q.slice(1));})();</script>
 <link rel="canonical" href="https://carsquad.kr/">
 <meta name="naver-site-verification" content="d200388cefa69d574e6a6f528fc8c87b9b1e51d1" />
 <meta name="naver-site-verification" content="3fb1c4f3aaaefbd792f4b48b753b48eadad548bf" />
@@ -6162,7 +6163,7 @@ body.nlnoscroll { overflow: hidden; }
     if (D.pa.length !== 4 || D.pa.some(isNaN) || (D.tb && (D.pb.length !== 4 || D.pb.some(isNaN)))) return null;
     return D;
   }
-  function duoUrl(code) { return location.origin + location.pathname + '#' + code; }
+  function duoUrl(code) { return location.origin + location.pathname + '?' + code; } // 카톡·주소 이동 중에 # 뒤가 잘려도 남도록 ? 로 보냄 (열 때 # 로 옮김)
   // 결과 우편함: 관리실 Apps Script (방 번호 · 유형 · 축 % 만 저장, 이름은 안 올림)
   function duoPost(D) {
     if (!STATS_URL) return;
@@ -6494,6 +6495,7 @@ body.nlnoscroll { overflow: hidden; }
 
   // ------------------------------------------------------------------ 홈
   const UPDATES = [
+    ['12.01', '차 MBTI 둘이 같이 — 카톡으로 받은 링크를 열면 첫 화면으로 가던 문제를 고쳤어요'],
     ['11.30', '차 MBTI 유형별 1위 추천은 중국 브랜드 차를 빼고 골라요 (2위부터는 점수 순 그대로)'],
     ['11.29', '차 사진 번호판 가림 — 차 사진에 다른 사람 차 번호판이 보이던 251장을 모자이크한 사진으로 바꿨어요'],
     ['11.29', '신차·부분변경 반영 — 전기 GLB, i7 M70, 카이엔 터보 일렉트릭, 스타리아 하이브리드가 새로 들어왔고, 7시리즈·GLE·GLS 부분변경 가격과 디 올 뉴 아반떼·투싼·그랜저 새 사진으로 바꿨어요'],
