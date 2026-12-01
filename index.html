@@ -1485,6 +1485,7 @@ body.kkopen{overflow:hidden}
 .vd .duobar i.ma, .vd .duosat .ma { background: #e5a443; } .vd .duobar i.mb, .vd .duosat .mb { background: #45d37f; }
 .vd .duorole { display: flex; gap: 8px; margin-top: 12px; width: 100%; } .vd .duorole span { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 12px; background: linear-gradient(180deg, #3a4049, #1a1d23); } .vd .duorole small { color: #aab1bc; font-size: 11.5px; font-weight: 700; } .vd .duorole b { color: #fff; font-size: 16px; }
 .vd .duotag { font-size: 12px; font-weight: 800; color: var(--mu); }
+.vd .duopick { display: inline-block; width: fit-content; align-self: flex-start; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 6px; margin-right: 6px; vertical-align: 2px; background: #e3b448; color: #15181c; } .vd .duopick.a { background: #e5a443; } .vd .duopick.b { background: #45d37f; } .vd .duopick.both2 { background: #c9ced6; }
 .vd .duosat { display: flex; gap: 6px; margin-top: 4px; } .vd .duosat span { font-size: 11.5px; font-weight: 800; color: #15181c; padding: 2px 7px; border-radius: 6px; }
 .vd .kkbtn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 0; border-radius: 10px; background: #fee500; color: #191919; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; } .vd .kkbtn.big { padding: 13px 22px; font-size: 16px; border-radius: 12px; } .vd .kkbtn:active { transform: translateY(1px); }
 .vd .duostep { margin-top: 12px; }
@@ -5723,31 +5724,48 @@ body.nlnoscroll { overflow: hidden; }
     ENFJ: ['캡틴형', '가족과 동료를 태우고 앞장서는 리더. 넓고 힘 있고 미래적인 차가 잘 어울려요.', '주장'],
     ENTJ: ['사령관형', '성능·효율·안전 모두 1등이어야 하는 완벽주의자. 빠르고 똑똑한 차만 영입합니다.', '스트라이커']
   };
+  // 질문: [축, 질문, 왼쪽 답, 오른쪽 답, 왼쪽 답 취향 점수, 오른쪽 답 취향 점수] — 12/01 축마다 10문항, 검사할 때마다 골라서 섞음
   const MBQ = [
-    ['EI', '신호가 초록불로 바뀌면 나는?', '앞차보다 먼저 치고 나간다', '앞차를 따라 부드럽게 출발한다'],
-    ['SN', '전기차·자율주행 같은 새 기술은?', '몇 년 지나 검증되면 그때 탄다', '남들보다 먼저 타 보고 싶다'],
-    ['TF', '차값을 비교할 때 나는?', '옵션 하나당 가격까지 계산한다', '마음에 들면 조금 비싸도 산다'],
-    ['JP', '차를 살 때 제일 먼저 확인하는 것은?', '충돌 안전 등급과 리콜 기록', '타 봤을 때 설레는지'],
-    ['EI', '고속도로 합류 구간에서 나는?', '가속 페달을 꾹, 한 번에 합류', '깜빡이 켜고 틈이 날 때까지 기다린다'],
-    ['SN', '주유소 vs 충전기, 나에게 맞는 건?', '5분이면 끝나는 주유가 최고', '집·회사에서 꽂아 두는 충전도 괜찮다'],
-    ['TF', '더 끌리는 광고 문구는?', '연비 20km/ℓ, 유지비 연 90만 원', '뒷좌석이 넓어 온 가족이 편안'],
-    ['JP', '여행을 떠날 때 나는?', '경로와 휴게소까지 미리 계획한다', '일단 출발, 가다가 정한다'],
-    ['EI', '차 안의 BGM은?', '엔진·배기음이 곧 음악', '잔잔한 음악, 바깥 소음은 최대한 차단'],
-    ['SN', '풀체인지 신차가 막 나왔다면?', '초기 결함이 걱정돼 연식 변경 뒤에 산다', '새 모델이 나오면 바로 계약한다'],
-    ['TF', '트림을 고를 때 나는?', '필요한 옵션만 골라 가성비 트림', '통풍 시트·큰 트렁크는 포기 못 해'],
-    ['JP', '차 색상을 고른다면?', '무난하고 잘 팔리는 흰·검·회색', '눈에 확 띄는 나만의 색'],
-    ['EI', '시승할 때 가장 먼저 해 보는 것은?', '밟았을 때 튀어 나가는 느낌 확인', '80km/h에서 풍절음·노면 소음 확인'],
-    ['SN', '차를 고를 때 끌리는 쪽은?', '도로에 많이 보이는 검증된 차', '남들이 잘 안 타는 새로운 차'],
-    ['TF', '친구가 차를 추천해 달라고 하면?', '비교표를 만들어 보내 준다', '어떤 차를 타고 싶은지부터 물어본다'],
-    ['JP', '운전 보조(차선 유지·긴급 제동)는?', '풀옵션 필수, 안전은 타협 없다', '내가 잘 운전하면 된다'],
-    ['EI', '주말 드라이브 코스를 고른다면?', '굽이굽이 와인딩 산길', '한적한 해안 도로 크루징'],
-    ['SN', '화면·무선 업데이트(OTA) 같은 기능은?', '손에 익은 물리 버튼이 편하다', '큰 화면과 업데이트로 새로워지는 차가 좋다'],
-    ['TF', '주유 경고등이 켜지면?', '앱으로 제일 싼 주유소를 찾아간다', '그냥 가까운 곳에서 넣는다'],
-    ['JP', '10년 뒤 이 차와 나는?', '고장 없이 함께 늙어 가고 싶다', '질리면 다른 차로 갈아탄다'],
-    ['EI', '장거리 운전 뒤 기분이 좋은 이유는?', '운전 자체가 재밌어서', '하나도 안 피곤해서'],
-    ['SN', '정비소를 생각하면?', '동네 어디서나 고칠 수 있는 차가 좋다', '서비스센터가 멀어도 새 기술이면 OK'],
-    ['TF', '캠핑·짐이 많은 날을 생각하면?', '그런 날은 렌트하면 된다', '그래서 넉넉한 차가 꼭 필요하다'],
-    ['JP', '쿠페·오픈카는?', '실용성이 없으니 패스', '인생에 한 번은 꼭 타 보고 싶다']
+    ['EI', '신호가 초록불로 바뀌면 나는?', '앞차보다 먼저 치고 나간다', '앞차를 따라 부드럽게 출발한다', { 성능: 1 }, { 정숙: 0.6, 효율: 0.2 }],
+    ['SN', '전기차·자율주행 같은 새 기술은?', '몇 년 지나 검증되면 그때 탄다', '남들보다 먼저 타 보고 싶다', { 가치: 0.5, 전동: -1 }, { 전동: 1 }],
+    ['TF', '차값을 비교할 때 나는?', '옵션 하나당 가격까지 계산한다', '마음에 들면 조금 비싸도 산다', { 가치: 0.6, 효율: 0.3 }, { 정숙: 0.3, 공간: 0.3, 재미: 0.2 }],
+    ['JP', '차를 살 때 제일 먼저 확인하는 것은?', '충돌 안전 등급과 리콜 기록', '타 봤을 때 설레는지', { 안전: 1 }, { 재미: 0.8, 성능: 0.2 }],
+    ['EI', '고속도로 합류 구간에서 나는?', '가속 페달을 꾹, 한 번에 합류', '깜빡이 켜고 틈이 날 때까지 기다린다', { 성능: 1 }, { 안전: 0.5, 정숙: 0.3 }],
+    ['SN', '주유소 vs 충전기, 나에게 맞는 건?', '5분이면 끝나는 주유가 최고', '집·회사에서 꽂아 두는 충전도 괜찮다', { 전동: -1, 가치: 0.2 }, { 전동: 1, 효율: 0.3 }],
+    ['TF', '더 끌리는 광고 문구는?', '연비 20km/ℓ, 유지비 연 90만 원', '뒷좌석이 넓어 온 가족이 편안', { 효율: 1 }, { 공간: 1 }],
+    ['JP', '여행을 떠날 때 나는?', '경로와 휴게소까지 미리 계획한다', '일단 출발, 가다가 정한다', { 안전: 0.5, 가치: 0.2 }, { 재미: 0.4, 성능: 0.2 }],
+    ['EI', '차 안의 BGM은?', '엔진·배기음이 곧 음악', '잔잔한 음악, 바깥 소음은 최대한 차단', { 성능: 0.8, 재미: 0.4 }, { 정숙: 1 }],
+    ['SN', '풀체인지 신차가 막 나왔다면?', '초기 결함이 걱정돼 연식 변경 뒤에 산다', '새 모델이 나오면 바로 계약한다', { 가치: 0.5, 안전: 0.2, 전동: -0.3 }, { 전동: 0.4, 재미: 0.2 }],
+    ['TF', '트림을 고를 때 나는?', '필요한 옵션만 골라 가성비 트림', '통풍 시트·큰 트렁크는 포기 못 해', { 가치: 0.7 }, { 공간: 0.6, 정숙: 0.4 }],
+    ['JP', '차 색상을 고른다면?', '무난하고 잘 팔리는 흰·검·회색', '눈에 확 띄는 나만의 색', { 가치: 0.5 }, { 재미: 0.7 }],
+    ['EI', '시승할 때 가장 먼저 해 보는 것은?', '밟았을 때 튀어 나가는 느낌 확인', '80km/h에서 풍절음·노면 소음 확인', { 성능: 1 }, { 정숙: 1 }],
+    ['SN', '차를 고를 때 끌리는 쪽은?', '도로에 많이 보이는 검증된 차', '남들이 잘 안 타는 새로운 차', { 가치: 0.6 }, { 재미: 0.4, 전동: 0.4 }],
+    ['TF', '친구가 차를 추천해 달라고 하면?', '비교표를 만들어 보내 준다', '어떤 차를 타고 싶은지부터 물어본다', { 가치: 0.5, 효율: 0.3 }, { 공간: 0.4, 정숙: 0.3 }],
+    ['JP', '운전 보조(차선 유지·긴급 제동)는?', '풀옵션 필수, 안전은 타협 없다', '내가 잘 운전하면 된다', { 안전: 1 }, { 성능: 0.3, 재미: 0.3 }],
+    ['EI', '주말 드라이브 코스를 고른다면?', '굽이굽이 와인딩 산길', '한적한 해안 도로 크루징', { 성능: 0.6, 재미: 0.6 }, { 정숙: 0.6, 효율: 0.2 }],
+    ['SN', '화면·무선 업데이트(OTA) 같은 기능은?', '손에 익은 물리 버튼이 편하다', '큰 화면과 업데이트로 새로워지는 차가 좋다', { 가치: 0.3, 전동: -0.5 }, { 전동: 0.8 }],
+    ['TF', '주유 경고등이 켜지면?', '앱으로 제일 싼 주유소를 찾아간다', '그냥 가까운 곳에서 넣는다', { 효율: 0.8 }, { 공간: 0.2, 정숙: 0.2 }],
+    ['JP', '10년 뒤 이 차와 나는?', '고장 없이 함께 늙어 가고 싶다', '질리면 다른 차로 갈아탄다', { 안전: 0.5, 가치: 0.5 }, { 재미: 0.6 }],
+    ['EI', '장거리 운전 뒤 기분이 좋은 이유는?', '운전 자체가 재밌어서', '하나도 안 피곤해서', { 성능: 0.6, 재미: 0.4 }, { 정숙: 0.6, 공간: 0.3 }],
+    ['SN', '정비소를 생각하면?', '동네 어디서나 고칠 수 있는 차가 좋다', '서비스센터가 멀어도 새 기술이면 OK', { 가치: 0.6, 전동: -0.5 }, { 전동: 0.6 }],
+    ['TF', '캠핑·짐이 많은 날을 생각하면?', '그런 날은 렌트하면 된다', '그래서 넉넉한 차가 꼭 필요하다', { 효율: 0.4, 가치: 0.4 }, { 공간: 1 }],
+    ['JP', '쿠페·오픈카는?', '실용성이 없으니 패스', '인생에 한 번은 꼭 타 보고 싶다', { 공간: 0.4, 안전: 0.2 }, { 재미: 1 }],
+    ['EI', '운전석에 앉으면 먼저 하는 것은?', '드라이브 모드를 스포츠로', '시트·공조를 내 몸에 맞춘다', { 성능: 0.8, 재미: 0.3 }, { 정숙: 0.5, 공간: 0.3 }],
+    ['SN', '중고로 팔 때를 생각하면?', '잘 팔리는 인기 차가 최고', '팔 생각보다 지금 타는 게 중요', { 가치: 0.8 }, { 재미: 0.3, 전동: 0.3 }],
+    ['TF', '뒷좌석에 누가 자주 탈까요?', '거의 혼자 탄다', '가족·친구가 자주 탄다', { 효율: 0.5, 가치: 0.3 }, { 공간: 0.9 }],
+    ['JP', '날씨 궂은 날 운전은?', '안전 장비 믿고 천천히 간다', '그날 기분 따라 간다', { 안전: 0.8 }, { 재미: 0.4 }],
+    ['EI', '퇴근길 막히는 도로에서 나는?', '틈나면 차선을 바꿔 빠져나간다', '음악 들으며 천천히 간다', { 성능: 0.6 }, { 정숙: 0.7 }],
+    ['SN', '하이브리드는?', '굳이? 가솔린이 속 편하다', '연비 좋으면 하이브리드가 답', { 전동: -0.8 }, { 전동: 0.5, 효율: 0.5 }],
+    ['TF', '차 안에서 제일 오래 쓰는 기능은?', '연비 표시·트립 컴퓨터', '마사지·통풍 시트', { 효율: 0.7 }, { 정숙: 0.5, 공간: 0.3 }],
+    ['JP', '정기 점검은?', '알림 뜨면 바로 예약', '생각날 때 한 번에', { 안전: 0.6, 가치: 0.3 }, { 재미: 0.3, 성능: 0.2 }],
+    ['EI', '차 모임·오프라인 행사에 초대받으면?', '내 차 끌고 바로 간다', '사진으로 구경하는 게 편하다', { 재미: 0.5, 성능: 0.3 }, { 정숙: 0.4, 가치: 0.2 }],
+    ['SN', '유지비를 줄이는 방법은?', '부품 싸고 흔한 차', '충전비 싼 전기차', { 가치: 0.6, 효율: 0.2 }, { 전동: 1, 효율: 0.3 }],
+    ['TF', '차값 예산을 넘는 옵션이 있다면?', '없어도 사는 데 지장 없다', '편해진다면 조금 더 쓴다', { 가치: 0.8 }, { 공간: 0.4, 정숙: 0.4 }],
+    ['JP', '처음 가 보는 길에서 나는?', '내비 안내 그대로', '샛길로 가 보는 재미', { 안전: 0.5 }, { 재미: 0.6, 성능: 0.2 }],
+    ['EI', '렌터카를 고를 수 있다면?', '제일 힘센 차', '제일 조용하고 편한 차', { 성능: 1 }, { 정숙: 0.8, 공간: 0.2 }],
+    ['SN', '차 디자인은?', '오래 봐도 질리지 않는 무난함', '미래차 같은 새로운 디자인', { 가치: 0.4 }, { 전동: 0.6, 재미: 0.3 }],
+    ['TF', '주차를 생각하면?', '작고 편한 차가 최고', '주차가 힘들어도 큰 차가 좋다', { 효율: 0.6, 가치: 0.3 }, { 공간: 1 }],
+    ['JP', '차를 고르는 순간은?', '비교표 다 보고 마지막에 결정', '보는 순간 꽂히면 끝', { 안전: 0.4, 가치: 0.4 }, { 재미: 0.8 }]
   ];
   function zg(r, k) { const v = r['g_' + k]; if (isNaN(v) || !GSTAT[k]) return 0; const [m, sd] = GSTAT[k]; return (v - m) / sd; }
   function carMBTI(r) {
@@ -5995,23 +6013,36 @@ body.nlnoscroll { overflow: hidden; }
     const r = box.appendChild(el('div', 'mbbud'));
     MBBUD.forEach(([v, t]) => { const b = r.appendChild(btnEl('chip sm', t, () => { PLAY.mb.bud = v; renderPlay(); })); b.setAttribute('aria-pressed', (PLAY.mb.bud || 0) === v); });
   }
+  const TKNM = { 성능: '달리는 맛', 정숙: '조용함', 공간: '넉넉한 공간', 효율: '연비·유지비', 안전: '안전', 가치: '실속·중고값', 전동: '전기·하이브리드', 재미: '재미·개성' };
   function mbRecs(box, t, opt) {
-    opt = opt || {}; const bud = PLAY.mb.bud || 0;
+    opt = opt || {}; const bud = PLAY.mb.bud || 0; const tv = opt.tv;
+    const rep = mbRepList(t, 1, bud)[0];
+    const f0 = box.appendChild(el('div', 'card'));
+    f0.appendChild(el('div', 'ch')).appendChild(el('h2', null, `${t} 대표 차`));
+    f0.appendChild(el('p', 'note mbpad', '16유형마다 서로 겹치지 않게 고른 이 유형의 대표 차예요.'));
+    if (rep) f0.appendChild(miniRow(rep[0], `${rep[0].powertrain} · ${rep[0].body} · ${priceTxt(rep[0])} 원`));
     const f = box.appendChild(el('div', 'card'));
-    const fh = f.appendChild(el('div', 'ch')); fh.appendChild(el('h2', null, `🎯 ${t} 성향 맞춤 추천`));
-    const fl = mbRepList(t, 6, bud);
-    fh.appendChild(btnEl('chip sm', '♡ 모두 찜해서 카 스쿼드 짜기', () => { fl.forEach(([r]) => toggleFav(r.id, true)); show('t-sq'); }));
-    const why = f.appendChild(el('p', 'note mbpad'));
-    why.textContent = `${t} 성향을 차 고르는 기준으로 바꾸면 → ` + t.split('').map((c) => MBFIT[c][0]).join(' + ') + ' 중시. 1위는 16유형마다 겹치지 않는 대표 차이고, 2위부터는 이 기준 점수 순이에요.';
+    const fh = f.appendChild(el('div', 'ch')); fh.appendChild(el('h2', null, tv ? '나만의 TOP5' : `${t} 성향 맞춤 TOP5`));
+    const fl = tv ? mbMyList(tv, 5, bud) : mbRepList(t, 6, bud).slice(1);
+    fh.appendChild(btnEl('chip sm', '모두 찜하기', () => { fl.forEach(([r]) => toggleFav(r.id, true)); show('t-sq'); }));
+    if (tv) {
+      const tops = Object.entries(tv).filter(([k]) => k !== '전동' || tv.전동 > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      f.appendChild(el('p', 'note mbpad', `내 답으로 본 취향: ${tops.map(([k]) => TKNM[k]).join(' · ')} 순. 같은 ${t}라도 답이 다르면 TOP5가 달라져요.`));
+      const tb = f.appendChild(el('div', 'mbaxes'));
+      tops.forEach(([k, x]) => { const row = tb.appendChild(el('div', 'mbax')); row.appendChild(el('span', 'l on', TKNM[k])); row.appendChild(el('span', 'wbar')).appendChild(el('i')).style.width = Math.max(8, Math.min(100, x * 50)) + '%'; row.appendChild(el('span', 'r', '')); });
+    } else f.appendChild(el('p', 'note mbpad', `${t} 성향을 차 고르는 기준으로 바꾸면 → ` + t.split('').map((c) => MBFIT[c][0]).join(' + ') + ' 중시. 검사를 하면 내 답에 맞춘 TOP5가 나와요.'));
     mbBudChips(f);
     if (!fl.length) f.appendChild(el('p', 'note mbpad', '이 예산 안에는 차가 없어요. 예산을 넓혀 보세요.'));
     fl.forEach(([r, x], i) => f.appendChild(miniRow(r, `${i + 1}위 · ${x.top.length ? x.top.join('·') + ' 강점 · ' : ''}${r.powertrain} · ${r.body} · ${priceTxt(r)} 원`)));
-    const s2 = box.appendChild(el('div', 'card'));
-    const sh = s2.appendChild(el('div', 'ch')); sh.appendChild(el('h2', null, `🪞 차 MBTI도 ${t}인 차 — 나랑 닮은 차`));
-    const ms = mbSameList(t, 6, bud);
-    s2.appendChild(el('p', 'note mbpad', '차마다 능력치로 MBTI를 매겼어요(성능↔정숙, 전동화 여부, 가성비↔공간, 안전↔재미). 같은 유형 중 OVR 순이고, 부족하면 한 글자 다른 유형으로 채웠어요.'));
-    if (!ms.length) s2.appendChild(el('p', 'note mbpad', '이 예산 안에는 같은 유형 차가 없어요.'));
-    ms.forEach((r) => s2.appendChild(miniRow(r, `${carMBTI(r)}${carMBTI(r) === t ? '' : ' (비슷한 유형)'} · ${r.powertrain} · ${r.body} · ${priceTxt(r)} 원`)));
+    // 닮은 차: 내 추천 30대 안에서 차 MBTI도 같은 차만 (추천과 따로 놀지 않게)
+    const pool30 = (tv ? mbMyList(tv, 30, bud) : mbRepList(t, 30, bud)).map(([r]) => r);
+    const ms = pool30.filter((r) => carMBTI(r) === t).slice(0, 3);
+    if (ms.length) {
+      const s2 = box.appendChild(el('div', 'card'));
+      s2.appendChild(el('div', 'ch')).appendChild(el('h2', null, `나랑 닮은 차 (차 MBTI도 ${t})`));
+      s2.appendChild(el('p', 'note mbpad', `내 추천 30대 중에서 능력치로 매긴 차 MBTI가 나와 같은 차예요.`));
+      ms.forEach((r) => s2.appendChild(miniRow(r, `${pool30.indexOf(r) + 1}위 · ${r.powertrain} · ${r.body} · ${priceTxt(r)} 원`)));
+    }
   }
   function renderMBTI(box) {
     const M = PLAY.mb; if (!M.stage) M.stage = M.result ? 'result' : 'intro';
@@ -6050,7 +6081,7 @@ body.nlnoscroll { overflow: hidden; }
       return;
     }
     if (M.stage === 'quiz') {
-      if (!M.qs) { M.qs = MBQ_QUICK.slice(); M.quick = true; }
+      if (!M.qs) { M.qs = mbPick(3); M.quick = true; }
       const D = M.duo, qs = M.qs, off = M.off || 0, tot = off + qs.length;
       const c = box.appendChild(el('div', 'card mbq'));
       const h = c.appendChild(el('div', 'ch')); h.appendChild(el('h2', null, D ? `${D.turn ? D.b : D.a} 차례` : M.quick ? '간단 검사' : off ? '세부 검사 (이어서)' : '세부 검사'));
@@ -6059,7 +6090,7 @@ body.nlnoscroll { overflow: hidden; }
       const pr = c.appendChild(el('div', 'mbprog')); pr.appendChild(el('span', null, `${off + M.i + 1} / ${tot}`)); pr.appendChild(el('span', 'wbar')).appendChild(el('i')).style.width = ((off + M.i) / tot) * 100 + '%';
       c.appendChild(el('p', 'mbqq jal', q[1]));
       const g = c.appendChild(el('div', 'mbopts'));
-      [2, 3].forEach((k, j) => { const b = g.appendChild(btnEl('mbopt', q[k], () => { M.ans[qs[M.i]] = j; M.i++; if (M.i >= qs.length) { if (D) return duoFinish(); M.result = mbtiType(M.ans); M.stage = 'result'; scrollToSection('t-play'); } renderPlay(); })); if (M.ans[qs[M.i]] === j) b.classList.add('was'); });
+      [2, 3].forEach((k, j) => { const b = g.appendChild(btnEl('mbopt', q[k], () => { M.ans[qs[M.i]] = j; M.i++; if (M.i >= qs.length) { if (D) return duoFinish(); M.result = mbtiType(M.ans); M.result.tv = mbTaste(M.ans); M.stage = 'result'; scrollToSection('t-play'); } renderPlay(); })); if (M.ans[qs[M.i]] === j) b.classList.add('was'); });
       if (M.i > 0) c.appendChild(btnEl('chip sm', '↶ 이전 질문', () => { M.i--; renderPlay(); }));
       return;
     }
@@ -6079,11 +6110,11 @@ body.nlnoscroll { overflow: hidden; }
     });
     if (M.quick && !M.dex && !M.shared && M.result.pct) {
       const close = MBAX.filter((x, i) => M.result.pct[i] > 0 && M.result.pct[i] < 100).map((x) => x[0] + '/' + x[1]);
-      const up = c.appendChild(btnEl('duoup', '', () => { M.qs = MBQ.map((q, j) => j).filter((j) => M.ans[j] === undefined); M.off = MBQ.length - M.qs.length; M.i = 0; M.quick = false; M.stage = 'quiz'; renderPlay(); scrollToSection('t-play'); }));
+      const up = c.appendChild(btnEl('duoup', '', () => { M.qs = mbPick(3, M.ans); M.off = Object.keys(M.ans).length; M.i = 0; M.quick = false; M.stage = 'quiz'; renderPlay(); scrollToSection('t-play'); }));
       up.appendChild(el('b', null, close.length ? close.slice(0, 2).join(' · ') + ' 아슬아슬' : '더 정확히 보기'));
       up.appendChild(el('span', null, '세부 검사 +12문항 →'));
     }
-    mbRecs(box, t);
+    mbRecs(box, t, { tv: M.result.tv });
     const bt = box.appendChild(el('div', 'wcbtns'));
     const sh = bt.appendChild(btnEl('chip gold', '🔗 결과 공유', () => shareLink('tab=play&mb=' + t, `[카스쿼드] ${M.dex ? '차 MBTI' : '나의 차 MBTI는'} ${t} ${info[0]}!`, sh)));
     bt.appendChild(btnEl('chip', M.dex || M.shared ? '🧠 나도 테스트하기' : '↻ 다시 하기', () => mbReset('quiz')));
@@ -6098,8 +6129,50 @@ body.nlnoscroll { overflow: hidden; }
     return { type: t, pct };
   }
   // ---- 간단 검사(12) · 세부 검사(24) · 둘이 같이 탈 차 (11/24)
-  const MBQ_QUICK = [0, 1, 2, 3, 4, 5, 6, 7, 12, 13, 22, 15]; // 축마다 3문항
-  function mbStart(full) { const b = PLAY.mb.bud || 0; PLAY.mb = { stage: 'quiz', i: 0, ans: [], result: null, me: '', bud: b, qs: full ? MBQ.map((q, j) => j) : MBQ_QUICK.slice(), quick: !full }; renderPlay(); scrollToSection('t-play'); }
+  const MBQ_QUICK = [0, 1, 2, 3, 4, 5, 6, 7, 12, 13, 22, 15]; // (예전) 축마다 3문항
+  // 12/01: 축마다 n문항을 무작위로 골라 순서까지 섞음 (같은 축이 연달아 나오지 않게 축 순서를 돌아가며)
+  const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function mbPick(n, skip) {
+    const by = ['EI', 'SN', 'TF', 'JP'].map((ax) => shuf(MBQ.map((q, j) => (q[0] === ax && !(skip && skip[j] !== undefined) ? j : -1)).filter((j) => j >= 0)).slice(0, n));
+    const out = []; for (let i = 0; i < n; i++) shuf([0, 1, 2, 3]).forEach((k) => { if (by[k][i] !== undefined) out.push(by[k][i]); }); return out;
+  }
+  // 답 하나하나를 취향 점수로 모음 (축마다 평균 내서 크기는 예전 유형 점수와 비슷하게)
+  const TK = ['성능', '정숙', '공간', '효율', '안전', '가치', '전동', '재미'];
+  function mbTaste(ans) {
+    const v = {}; let n = 0; TK.forEach((k) => { v[k] = 0; });
+    MBQ.forEach((q, j) => { if (ans[j] === undefined || !q[4]) return; n++; Object.entries(q[4 + ans[j]]).forEach(([k, x]) => { v[k] += x; }); });
+    if (n) TK.forEach((k) => { v[k] = v[k] / (n / 4); });
+    return tvDec(tvEnc(v)); // 링크로 넘겨도 똑같이 계산되게 소수 한 자리로
+  }
+  // 답이 없을 때(도감·내 MBTI 고르기·예전 링크)는 유형 글자로 만든 기본 취향
+  function mbTypeTaste(t) {
+    const v = {}; TK.forEach((k) => { v[k] = 0; }); t.split('').forEach((c) => Object.entries(MBFIT[c][1]).forEach(([k, x]) => { v[k] += x; }));
+    v.전동 = t[1] === 'N' ? 1 : -1; v.재미 += t[3] === 'P' ? 0.6 : 0; return v;
+  }
+  const tvEnc = (v) => TK.map((k) => Math.round(Math.max(-3, Math.min(3, v[k] || 0)) * 10)).join('.');
+  const tvDec = (s) => { const a = String(s || '').split('.').map(Number); if (a.length !== TK.length || a.some(isNaN)) return null; const v = {}; TK.forEach((k, i) => { v[k] = a[i] / 10; }); return v; };
+  // 개인 취향 점수 → 차 점수. 기본으로 누구나 안전·공간을 조금은 보고(경차만 줄줄이 나오지 않게), 픽업은 생활차가 아니라 크게 뺌
+  const TBASE = { 안전: 0.2, 공간: 0.2 };
+  function tasteScore(r, v0) { // v0 = 취향 점수
+    if (!Object.keys(GSTAT).length) gstat();
+    const v = v0; let sc = 0; const parts = [];
+    ['성능', '정숙', '공간', '효율', '안전', '가치'].forEach((k) => { const w = (v[k] || 0) + (TBASE[k] || 0); if (!w) return; let z = Math.max(-2, Math.min(2, zg(r, k))); if (k === '안전' && r._e && r._e.safety_pts) z -= 0.5; if ((k === '안전' || k === '가치') && r.tage < 3 && z > 0) z *= 0.5; /* 나온 지 3년 안 된 차는 리콜·감가 기록이 짧아 좋은 점수를 반만 믿음 (12/01 콜레오스·K8 쏠림) */ sc += w * z; parts.push([k, w * z]); });
+    const e = Math.max(-1.2, Math.min(1.2, v.전동 || 0)), elec = /전기|PHEV|수소/.test(r.powertrain), hyb = /하이브리드/.test(r.powertrain);
+    sc += elec ? 1.2 * e : hyb ? (e > 0 ? 0.6 * e : 0) : (e > 0 ? -1.6 * e : 0.2 * -e);
+    const f = Math.max(0, v.재미 || 0); sc += (r.fun ? 0.6 * f : 0) + (/쿠페|컨버터블/.test(r.body) ? 0.3 * f : 0);
+    if (r.body === '픽업') sc -= 3;
+    sc += isNaN(r._ovr) ? -1 : (r._ovr - 60) / 15 * 0.6;
+    if (!FITAVG.has(r.id)) FITAVG.set(r.id, MBTYPES.reduce((a, t) => a + fitBase(r, t).sc, 0) / 16);
+    parts.sort((x, y) => y[1] - x[1]);
+    return { sc: sc - 0.5 * FITAVG.get(r.id), top: parts.filter((x) => x[1] > 0.2).slice(0, 2).map((x) => x[0]) };
+  }
+  // 점수 차이가 거의 없는 차끼리는 답(취향 점수)에 따라 순서가 갈리게 아주 작은 흔들림 — 같은 답이면 언제나 같은 결과
+  const hsh = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; };
+  function mbMyList(v, n, bud) {
+    const seen = new Set(), seed = tvEnc(v), J = 0.4;
+    return mbBudPool(bud).filter((r) => !r.legend).map((r) => { const x = tasteScore(r, v); if (J) x.sc += J * hsh(seed + '|' + modelKey(r)); return [r, x]; }).sort((x, y) => Math.round(y[1].sc * 10) - Math.round(x[1].sc * 10) || salesOf(y[0]) - salesOf(x[0])).filter(([r]) => { const k = modelKey(r); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, n);
+  }
+  function mbStart(full) { const b = PLAY.mb.bud || 0; PLAY.mb = { stage: 'quiz', i: 0, ans: [], result: null, me: '', bud: b, qs: mbPick(full ? 6 : 3), quick: !full }; renderPlay(); scrollToSection('t-play'); }
   const duoWho = (D) => (D.rel === 'couple' ? '우리 커플' : '우리들');
   const DUO_REL = { couple: ['커플', '승차감·정숙', { 정숙: 0.5, 안전: 0.2 }], friend: ['친구·동료', '트렁크·연비', { 공간: 0.4, 효율: 0.4 }], family: ['가족', '공간·안전', { 공간: 0.6, 안전: 0.5 }] };
   const DUO_BUD = [[3000, '3천'], [5000, '5천'], [8000, '8천'], [0, '상관없음']];
@@ -6146,22 +6219,35 @@ body.nlnoscroll { overflow: hidden; }
       if (i !== p) l.splice(p, 0, l.splice(i, 1)[0]); const k = modelKey(l[p].r); c3[k] = (c3[k] || 0) + 1; if (!p) c1[k] = (c1[k] || 0) + 1; }));
     return (DUOC[key] = L);
   }
+  // 12/01 둘이 같이 3칸: ① 둘 다 만족(두 사람 개인 순위 중 나쁜 쪽이 가장 높은 차) ② 내 픽(내 TOP3 중 상대가 제일 높게 본 차) ③ 상대 픽
+  // 상한·억지 다양화 없음 — 다양함은 두 사람 각자 답으로 만든 개인 순위에서 나옴. 관계 기준(커플 정숙 등)은 비슷할 때 가르는 정도로만
+  const DUOL = {};
+  function duoRanks(v, bud) { const key = tvEnc(v) + '|' + (bud || 0); if (!DUOL[key]) { const m = {}; mbMyList(v, 9999, bud).forEach(([r], i) => { m[modelKey(r)] = i + 1; }); DUOL[key] = m; } return DUOL[key]; }
   function duoList(D, n) {
-    const l = duoCtx(D.rel, D.bud)[pk(D.ta, D.tb)] || []; const sw = D.ta !== l.ta; // a·b를 사람 순서로 맞춰 줌
-    return l.slice(0, n).map((x) => ({ r: x.r, a: sw ? x.b : x.a, b: sw ? x.a : x.b, s: x.s }));
+    const va = D.va || mbTypeTaste(D.ta), vb = D.vb || mbTypeTaste(D.tb);
+    const A = duoRanks(va, D.bud), B = duoRanks(vb, D.bud), w = (DUO_REL[D.rel] || DUO_REL.couple)[2];
+    const seen = new Set();
+    const pool = mbBudPool(D.bud).filter((r) => !r.legend && duoFit(D.rel, r, D.bud)).filter((r) => { const k = modelKey(r); if (seen.has(k)) return false; seen.add(k); return true; })
+      .map((r) => { let z = 0; Object.entries(w).forEach(([k, v]) => { z += v * Math.max(-2, Math.min(2, zg(r, k))); }); const a = A[modelKey(r)] || 999, b = B[modelKey(r)] || 999; return { r, a, b, s: Math.max(a, b) + 0.1 * Math.min(a, b) - z * 2 }; });
+    const both = pool.slice().sort((x, y) => x.s - y.s || salesOf(y.r) - salesOf(x.r)); if (!both.length) return [];
+    const out = [Object.assign({ tag: 'both' }, both[0])]; const used = new Set([modelKey(both[0].r)]);
+    const pick = (me, you, tag) => { const mine = pool.filter((x) => !used.has(modelKey(x.r))).sort((x, y) => x[me] - y[me]).slice(0, 3); const c = mine.sort((x, y) => x[you] - y[you])[0]; if (c) { used.add(modelKey(c.r)); out.push(Object.assign({ tag }, c)); } };
+    pick('a', 'b', 'a'); pick('b', 'a', 'b');
+    both.filter((x) => !used.has(modelKey(x.r))).slice(0, Math.max(0, n - out.length)).forEach((x) => out.push(Object.assign({ tag: 'both2' }, x)));
+    return out.slice(0, n);
   }
   function duoOverlap(D) { let s = 0; for (let i = 0; i < 4; i++) s += Math.abs(D.pa[i] - D.pb[i]); return Math.round(100 - s / 4 * 0.8); } // 정반대여도 20%
   // 링크: #tab=play&duo=방~A유형~A%~관계~예산~A이름[~B유형~B%~B이름]
   function duoCode(D, full) {
-    const a = [D.room, D.ta, D.pa.join('.'), D.rel, D.bud, D.a || ''];
-    if (full) a.push(D.tb, D.pb.join('.'), D.b || '');
+    const a = [D.room, D.ta, D.pa.join('.') + (D.va ? '_' + tvEnc(D.va) : ''), D.rel, D.bud, D.a || ''];
+    if (full) a.push(D.tb, D.pb.join('.') + (D.vb ? '_' + tvEnc(D.vb) : ''), D.b || '');
     return 'tab=play&duo=' + encodeURIComponent(a.join('~'));
   }
   function duoParse(s) {
-    const a = String(s || '').split('~'); const ok = (t) => !!MBTI[t]; const pc = (x) => String(x || '').split('.').map(Number).slice(0, 4);
+    const a = String(s || '').split('~'); const ok = (t) => !!MBTI[t]; const pc = (x) => String(x || '').split('_')[0].split('.').map(Number).slice(0, 4), tv = (x) => tvDec(String(x || '').split('_')[1]);
     if (!/^[a-z0-9]{6,10}$/.test(a[0] || '') || !ok(a[1])) return null;
-    const D = { room: a[0], ta: a[1], pa: pc(a[2]), rel: DUO_REL[a[3]] ? a[3] : 'couple', bud: [0, 3000, 5000, 8000].includes(+a[4]) ? +a[4] : 5000, a: (a[5] || '').slice(0, 10), how: 'link' };
-    if (ok(a[6])) { D.tb = a[6]; D.pb = pc(a[7]); D.b = (a[8] || '').slice(0, 10); }
+    const D = { room: a[0], ta: a[1], pa: pc(a[2]), va: tv(a[2]), rel: DUO_REL[a[3]] ? a[3] : 'couple', bud: [0, 3000, 5000, 8000].includes(+a[4]) ? +a[4] : 5000, a: (a[5] || '').slice(0, 10), how: 'link' };
+    if (ok(a[6])) { D.tb = a[6]; D.pb = pc(a[7]); D.vb = tv(a[7]); D.b = (a[8] || '').slice(0, 10); }
     if (D.pa.length !== 4 || D.pa.some(isNaN) || (D.tb && (D.pb.length !== 4 || D.pb.some(isNaN)))) return null;
     return D;
   }
@@ -6169,7 +6255,7 @@ body.nlnoscroll { overflow: hidden; }
   // 결과 우편함: 관리실 Apps Script (방 번호 · 유형 · 축 % 만 저장, 이름은 안 올림)
   function duoPost(D) {
     if (!STATS_URL) return;
-    try { fetch(STATS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ t: 'duo', room: D.room, tb: D.tb, pb: D.pb }) }).catch(() => {}); } catch (e) {}
+    try { fetch(STATS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ t: 'duo', room: D.room, tb: D.tb, pb: D.pb, vb: D.vb ? tvEnc(D.vb) : '' }) }).catch(() => {}); } catch (e) {}
   }
   function duoGet(room) {
     if (!STATS_URL) return Promise.resolve(null);
@@ -6180,11 +6266,11 @@ body.nlnoscroll { overflow: hidden; }
     clearTimeout(duoTimer);
     duoGet(D.room).then((j) => {
       if (PLAY.mb.duo !== D || PLAY.mb.stage !== 'duolink') return;
-      if (j) { D.tb = j.tb; D.pb = j.pb.map(Number); PLAY.mb.stage = 'duores'; duoSave(D); if (PLAY.mode === 'mb' && cur === 't-play') renderPlay(); return; }
+      if (j) { D.tb = j.tb; D.pb = j.pb.map(Number); D.vb = j.vb ? tvDec(j.vb) : null; PLAY.mb.stage = 'duores'; duoSave(D); if (PLAY.mode === 'mb' && cur === 't-play') renderPlay(); return; }
       duoTimer = setTimeout(() => duoPoll(D), 10000);
     });
   }
-  function duoSave(D) { try { LS.set('carro_duo_' + D.room, JSON.stringify({ a: D.a, b: D.b, tb: D.tb || '', pb: D.pb ? D.pb.join(',') : '', g: D.guest ? 1 : 0 })); } catch (e) {} }
+  function duoSave(D) { try { LS.set('carro_duo_' + D.room, JSON.stringify({ a: D.a, b: D.b, tb: D.tb || '', pb: D.pb ? D.pb.join(',') : '', vb: D.vb ? tvEnc(D.vb) : '', g: D.guest ? 1 : 0 })); } catch (e) {} }
   // 카톡 공유: 카카오 JS 키가 있으면 카톡 카드, 없으면 휴대폰 공유창(카톡 선택) → 링크 복사
   const KAKAO_KEY = (window.CARRO_KAKAO_KEY || '').trim();
   let kakaoP = null;
@@ -6211,15 +6297,15 @@ body.nlnoscroll { overflow: hidden; }
   function duoFinish() {
     const M = PLAY.mb, D = M.duo, r = mbtiType(M.ans);
     if (!D.turn) {
-      D.ta = r.type; D.pa = r.pct;
+      D.ta = r.type; D.pa = r.pct; D.va = mbTaste(M.ans);
       D.room = 'd' + Math.random().toString(36).slice(2, 8).padEnd(6, '0'); duoSave(D); M.stage = 'duolink';
     } else {
-      D.tb = r.type; D.pb = r.pct; M.stage = 'duores';
+      D.tb = r.type; D.pb = r.pct; D.vb = mbTaste(M.ans); M.stage = 'duores';
       if (D.guest) { duoPost(D); duoSave(D); }
     }
     renderPlay(); scrollToSection('t-play');
   }
-  function duoStartQuiz(D, turn) { PLAY.mb = Object.assign(PLAY.mb, { stage: 'quiz', i: 0, ans: [], qs: MBQ.map((q, j) => j), quick: false, off: 0, duo: D }); D.turn = turn; renderPlay(); scrollToSection('t-play'); }
+  function duoStartQuiz(D, turn) { PLAY.mb = Object.assign(PLAY.mb, { stage: 'quiz', i: 0, ans: [], qs: mbPick(6), quick: false, off: 0, duo: D }); D.turn = turn; renderPlay(); scrollToSection('t-play'); }
   function renderDuo(box) {
     const M = PLAY.mb, D = M.duo;
     if (!D) return mbReset('intro');
@@ -6287,6 +6373,7 @@ body.nlnoscroll { overflow: hidden; }
     list.forEach((x) => {
       const row = f.appendChild(miniRow(x.r, `신차 ${priceTxt(x.r)}${blank(x.r.used_price) ? '' : ` · 중고 ${fmt(x.r.used_price)}만`} · 월 기름값 ${nlFuel(x.r)}`));
       const sat = row.querySelector('.nm2').appendChild(el('span', 'duosat'));
+      const tg = { both: '둘 다 만족', a: `${na} 픽`, b: `${nb} 픽`, both2: '같이 볼 만한 차' }[x.tag]; if (tg) row.querySelector('.nm2').insertBefore(el('span', 'duopick ' + x.tag, tg), row.querySelector('.nm2').firstChild);
       sat.appendChild(el('span', 'ma', `${na} ${x.a}위`)); sat.appendChild(el('span', 'mb', `${nb} ${x.b}위`));
     });
     if (!M.more && list.length >= 3) f.appendChild(el('div', 'duomorew')).appendChild(btnEl('chip sm duomore', '더 보기 (5대)', () => { M.more = true; renderPlay(); }));
@@ -8478,7 +8565,7 @@ body.nlnoscroll { overflow: hidden; }
       let mine = null; try { mine = JSON.parse(LS.get('carro_duo_' + dq.room) || 'null'); } catch (e) {}
       let st = 'duoinvite';
       if (dq.tb) st = 'duores';
-      else if (mine && mine.g) { dq.guest = true; dq.b = mine.b || ''; if (MBTI[mine.tb]) { dq.tb = mine.tb; dq.pb = String(mine.pb).split(',').map(Number); st = 'duores'; } }
+      else if (mine && mine.g) { dq.guest = true; dq.b = mine.b || ''; if (MBTI[mine.tb]) { dq.tb = mine.tb; dq.pb = String(mine.pb).split(',').map(Number); dq.vb = tvDec(mine.vb); st = 'duores'; } }
       else if (mine) { dq.a = mine.a || dq.a; dq.b = mine.b || ''; st = 'duolink'; }
       else dq.guest = true;
       if (st === 'duores' && mine && mine.g) dq.guest = true;
