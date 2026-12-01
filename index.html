@@ -2,6 +2,7 @@
 <html lang="ko"><head>
 <script>/* 예전 주소(carsquad.pages.dev)에서 넘어온 기록 받기: 새 주소에 없는 것만 채움 */(function(){var m=location.hash.match(/^#cs_move=([\w-]+)(?:&cs_h=(.*))?$/);if(!m)return;try{var b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';var d=JSON.parse(decodeURIComponent(escape(atob(b))));for(var k in d){if(localStorage.getItem(k)==null)localStorage.setItem(k,d[k]);}localStorage.setItem('cs_moved',new Date().toISOString().slice(0,10));}catch(e){}history.replaceState(null,'',location.pathname+location.search+(m[2]?'#'+decodeURIComponent(m[2]):''));})();</script>
 <script>/* 예전 주소(깃허브·carrodor)로 오면 새 주소로 이동 */(function(){var h=location.hostname,p=location.pathname;if(/github\.io$/.test(h)){p=p.replace(/^\/car-noise/,'');}else if(!/(^|\.)carrodor\.pages\.dev$|^carsquad\.pages\.dev$/.test(h)){return;}location.replace('https://carsquad.kr'+p+location.search+location.hash);})();</script>
+<script>/* 둘이 같이 카톡 링크(?tab=play&duo=…)로 들어오면 # 주소로 옮겨서 받는 화면을 엶 */(function(){var q=location.search;if(!/[?&]duo=/.test(q))return;history.replaceState(null,'',location.pathname+'#'+q.slice(1));})();</script>
 <link rel="canonical" href="https://carsquad.kr/">
 <meta name="naver-site-verification" content="d200388cefa69d574e6a6f528fc8c87b9b1e51d1" />
 <meta name="naver-site-verification" content="3fb1c4f3aaaefbd792f4b48b753b48eadad548bf" />
@@ -6167,7 +6168,7 @@ body.nlnoscroll { overflow: hidden; }
     if (D.pa.length !== 4 || D.pa.some(isNaN) || (D.tb && (D.pb.length !== 4 || D.pb.some(isNaN)))) return null;
     return D;
   }
-  function duoUrl(code) { return location.origin + location.pathname + '#' + code; }
+  function duoUrl(code) { return location.origin + location.pathname + '?' + code; } // 카톡·주소 이동 중에 # 뒤가 잘려도 남도록 ? 로 보냄 (열 때 # 로 옮김)
   // 결과 우편함: 관리실 Apps Script (방 번호 · 유형 · 축 % 만 저장, 이름은 안 올림)
   function duoPost(D) {
     if (!STATS_URL) return;
