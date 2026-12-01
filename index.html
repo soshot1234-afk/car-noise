@@ -4,7 +4,7 @@
 <script>(function(){if(/[?&]look=off/.test(location.search))return;var d=document.documentElement;d.classList.add('nlwait');setTimeout(function(){d.classList.remove('nlwait');},3000);})();</script>
 <script>/* 예전 주소(carsquad.pages.dev)에서 넘어온 기록 받기: 새 주소에 없는 것만 채움 */(function(){var m=location.hash.match(/^#cs_move=([\w-]+)(?:&cs_h=(.*))?$/);if(!m)return;try{var b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';var d=JSON.parse(decodeURIComponent(escape(atob(b))));for(var k in d){if(localStorage.getItem(k)==null)localStorage.setItem(k,d[k]);}localStorage.setItem('cs_moved',new Date().toISOString().slice(0,10));}catch(e){}history.replaceState(null,'',location.pathname+location.search+(m[2]?'#'+decodeURIComponent(m[2]):''));})();</script>
 <script>/* 예전 주소(깃허브·carrodor)로 오면 새 주소로 이동 */(function(){var h=location.hostname,p=location.pathname;if(/github\.io$/.test(h)){p=p.replace(/^\/car-noise/,'');}else if(!/(^|\.)carrodor\.pages\.dev$|^carsquad\.pages\.dev$/.test(h)){return;}location.replace('https://carsquad.kr'+p+location.search+location.hash);})();</script>
-<script>/* 둘이 같이 카톡 링크(?tab=play&duo=…)로 들어오면 # 주소로 옮겨서 받는 화면을 엶 */(function(){var q=location.search;if(!/[?&]duo=/.test(q))return;history.replaceState(null,'',location.pathname+'#'+q.slice(1));})();</script>
+<script>/* 카톡 공유 링크(?tab=play&…: 둘이 같이·MBTI·월드컵 등)로 들어오면 # 주소로 옮겨서 받는 화면을 엶 */(function(){var q=location.search;if(!/[?&](duo|tab)=/.test(q))return;history.replaceState(null,'',location.pathname+'#'+q.slice(1));})();</script>
 <link rel="canonical" href="https://carsquad.kr/">
 <meta name="naver-site-verification" content="d200388cefa69d574e6a6f528fc8c87b9b1e51d1" />
 <meta name="naver-site-verification" content="3fb1c4f3aaaefbd792f4b48b753b48eadad548bf" />
@@ -4866,6 +4866,7 @@ body.nlnoscroll { overflow: hidden; }
     if (shared) bt.appendChild(btnEl('chip gold', '▶ 나도 해 보기', () => { PLAY.dgShared = null; renderPlay(); scrollToSection('t-play'); }));
     else {
       const sh = bt.appendChild(btnEl('chip gold', '🔗 결과 공유', () => shareLink('tab=play&g=dg&dr=' + dgEnc(R0), `🏁 [카스쿼드 드림카 게임] ${G[0]}\n${sp.t} ${R0.j} · ${R0.da ? R0.da + '살에 ' + (dream ? shortName(dream.name) : '드림카') + ' 달성!' : '드림카 미달성'} · 순자산 ${won(R0.n)}\n나도 해 보기 👉`, sh)));
+    bt.appendChild(kkBtn('카톡 공유', (kb) => kakaoShare('tab=play&g=dg&dr=' + dgEnc(R0), `[카스쿼드] 드림카 게임 · ${G[0]}`, `${sp.t} ${R0.j}${R0.da ? ' · ' + R0.da + '살에 드림카 달성' : ''}`, '결과 보기', kb)));
       bt.appendChild(btnEl('chip', '↻ 다시 하기', () => { dgReset(); renderPlay(); scrollToSection('t-play'); }));
     }
     box.appendChild(el('p', 'dgdisc', DG_DISC));
@@ -4936,6 +4937,7 @@ body.nlnoscroll { overflow: hidden; }
     Q.log.forEach(([q, ok]) => { const [a, b] = q.cars.map((id) => byId[id]); const d = l.appendChild(el('div', 'qzlog')); d.appendChild(el('span', null, ok ? '⭕' : '❌')); d.appendChild(el('span', null, `${q.label}: ${a.name} ${a['s_' + q.k]} vs ${b.name} ${b['s_' + q.k]}`)); });
     const bt = box.appendChild(el('div', 'wcbtns'));
     const sh = bt.appendChild(btnEl('chip gold', '🔗 친구에게 도전장', () => shareLink('tab=play&g=qz', `[카스쿼드] 차 능력치 퀴즈 ${n}/${T} — ${rank[0]}! 너는 몇 개 맞혀?`, sh)));
+    bt.appendChild(kkBtn('카톡 공유', (sp) => kakaoShare('tab=play&g=qz', `[카스쿼드] 차 능력치 퀴즈 ${n}/${T} · ${rank[0]}`, '몇 개 맞힐 수 있는지 도전해 보세요', '나도 해 보기', sp)));
     bt.appendChild(btnEl('chip', '↻ 새 문제로 다시', () => { Object.assign(Q, { stage: 'play', qs: qzMake(Q.dom), i: 0, pick: null, ok: 0, log: [] }); renderPlay(); scrollToSection('t-play'); }));
   }
 
@@ -5971,6 +5973,7 @@ body.nlnoscroll { overflow: hidden; }
     const fb = bt.appendChild(btnEl('chip', isFav(r.id) ? '♥ 찜함' : '♡ 카 스쿼드에 찜', () => { toggleFav(r.id, true); fb.textContent = '♥ 찜함'; }));
     if (ru) bt.appendChild(btnEl('chip', '준우승 차와 비교', () => { state.cmp = [r.id, ru.id]; $('#cmpN').textContent = 2; show('t-cmp'); }));
     const sh = bt.appendChild(btnEl('chip', '🔗 결과 공유', () => { const nt = (($('#dreamNote') || {}).value || '').trim(); shareLink('tab=play&wc=' + r.id, `[카스쿼드] 내 드림카는 ${r.name}!` + (nt ? ` "${nt}"` : ''), sh); }));
+    bt.appendChild(kkBtn('카톡 공유', (sp) => { const nt = (($('#dreamNote') || {}).value || '').trim(); kakaoShare('tab=play&wc=' + r.id, `[카스쿼드] 내 드림카는 ${r.name}`, nt ? `"${nt}"` : '나만의 이상형 월드컵도 해 보세요', '결과 보기', sp); }));
     bt.appendChild(btnEl('chip', '↻ 다시 하기', () => { W.stage = 'setup'; renderPlay(); }));
     const rest = W.semi.map((id) => byId[id]).filter((x) => x && x.id !== r.id);
     { const nw = res.appendChild(el('div', 'dream'));
@@ -6081,6 +6084,7 @@ body.nlnoscroll { overflow: hidden; }
       mbRecs(box, t);
       const bt = box.appendChild(el('div', 'wcbtns'));
       const sh = bt.appendChild(btnEl('chip gold', '🔗 이 추천 공유', () => shareLink('tab=play&mb=' + t, `[카스쿼드] ${t}에게 어울리는 차는? ${MBTI[t][0]}`, sh)));
+      bt.appendChild(kkBtn('카톡 공유', (sp) => kakaoShare('tab=play&mb=' + t, `[카스쿼드] ${t}에게 어울리는 차는?`, MBTI[t][0], '결과 보기', sp)));
       bt.appendChild(btnEl('chip', '🧠 테스트로 차 체질 확인하기', () => mbReset('quiz')));
       return;
     }
@@ -6122,6 +6126,7 @@ body.nlnoscroll { overflow: hidden; }
     mbRecs(box, t, { tv: M.result.tv });
     const bt = box.appendChild(el('div', 'wcbtns'));
     const sh = bt.appendChild(btnEl('chip', '🔗 결과 공유', () => shareLink('tab=play&mb=' + t, `[카스쿼드] ${M.dex ? '차 MBTI' : '나의 차 MBTI는'} ${t} ${info[0]}!`, sh)));
+    bt.appendChild(kkBtn('카톡 공유', (sp) => kakaoShare('tab=play&mb=' + t, `[카스쿼드] ${M.dex ? '차 MBTI' : '나의 차 MBTI는'} ${t}`, `${info[0]} · 나는 어떤 차 체질인지 해 보세요`, '결과 보기', sp)));
     bt.appendChild(btnEl('chip', M.dex || M.shared ? '🧠 나도 테스트하기' : '↻ 다시 하기', () => mbReset('quiz')));
     bt.appendChild(btnEl('chip', '둘이 같이 하기', () => { PLAY.mb = { stage: 'duoset', i: 0, ans: [], result: null, me: '', bud: 0, duo: duoNew() }; renderPlay(); scrollToSection('t-play'); }));
     bt.appendChild(btnEl('chip', '⚡ 진짜 내 MBTI로 추천받기', () => mbReset('me')));
@@ -7351,6 +7356,7 @@ body.nlnoscroll { overflow: hidden; }
     const bt = box.appendChild(el('div', 'wcbtns lfbt'));
     const sv = bt.appendChild(btnEl('chip gold', '🖼 이미지로 저장 · 공유', () => saveBlob(() => lfImage(L, A, DR), 'carsquad-차생그래프.png', sv)));
     const sh = bt.appendChild(btnEl('chip', '🔗 친구에게 해 보라고 보내기', () => shareLink('tab=play&g=life', `[카스쿼드] 내 차생 그래프는 "${A.title}" — 너도 해 봐`, sh)));
+    if (!demo) bt.appendChild(kkBtn('카톡 공유', (sp) => kakaoShare('tab=play&g=life', `[카스쿼드] 내 차생 그래프는 "${A.title}"`, '내가 탄 차로 그래프를 그려 보세요', '나도 해 보기', sp)));
     if (!demo) bt.appendChild(btnEl('chip', '✏️ 차 고치기 · 추가', () => { LF.stage = 'edit'; renderPlay(); scrollToSection('t-play'); }));
     // 상세
     const dt = box.appendChild(el('div', 'card lfdet'));
