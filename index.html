@@ -5988,10 +5988,17 @@ body.nlnoscroll { overflow: hidden; }
   }
   const MBAX = [['E', 'I', '달리는 재미', '조용한 편안함'], ['S', 'N', '검증된 실속', '새로운 기술'], ['T', 'F', '숫자 · 가성비', '공간 · 안락함'], ['J', 'P', '안전 · 계획', '설렘 · 즉흥']];
   function mbReset(stage) { const b = PLAY.mb.bud || 0; PLAY.mb = { stage, i: 0, ans: [], result: null, me: '', bud: b }; renderPlay(); scrollToSection('t-play'); }
+  let MBEX = null;
+  function mbExPick() {
+    if (MBEX) return MBEX;
+    const out = {}, used = new Set(), L = {};
+    MBTYPES.forEach((t) => { const r0 = (mbRepList(t, 1, 0)[0] || [])[0]; out[t] = r0 ? [r0] : []; if (r0) used.add(modelKey(r0)); L[t] = mbFitList(t, 60, 0).map(([r]) => r).filter((r) => !r.legend && !MBNO1.test(r.mk)); });
+    for (let k = 0; k < 4; k++) MBTYPES.forEach((t) => { const r = L[t].find((x) => !used.has(modelKey(x))); if (r) { out[t].push(r); used.add(modelKey(r)); } });
+    return (MBEX = out);
+  }
   function mbExamples(t, n) {
-    const seen = new Set();
-    const a = mbBudPool(0).filter((r) => carMBTI(r) === t).sort((x, y) => (x.origin === '국산' ? 0 : 1) - (y.origin === '국산' ? 0 : 1) || y._ovr - x._ovr)
-      .filter((r) => { const k = modelKey(r); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, n + 3);
+    // 12/01: '대표 차'·도감 예시도 유형 대표 차 계산과 맞춤 — 1번째는 유형 대표 차, 나머지는 유형마다 돌아가며 안 겹치게 고름
+    const a = mbExPick()[t] || [];
     return a.map((r) => { let w = shortName(r.name).replace(/^(디 올 뉴|더 뉴|올 뉴|뉴|더|디 올)\s+/, '').split(' ');
       if (r.origin === '국산' && w.length > 1 && /^(현대|기아|제네시스|르노코리아|KGM|쉐보레)$/.test(w[0])) w = w.slice(1);
       const cut = w.findIndex((x, i) => i > 0 && !(i === 1 && /^\d+$/.test(x)) && /^\d+(\.\d+)?T?$|kWh|HEV|^\(|MPi|^xDrive|4MATIC|quattro|롱레인지|스탠다드|싱글모터|듀얼모터/.test(x));
@@ -6248,10 +6255,14 @@ body.nlnoscroll { overflow: hidden; }
   function duoCode(D, full) {
     const a = [D.room, D.ta, D.pa.join('.') + (D.va ? '_' + tvEnc(D.va) : ''), D.rel, D.bud, D.a || ''];
     if (full) a.push(D.tb, D.pb.join('.') + (D.vb ? '_' + tvEnc(D.vb) : ''), D.b || '');
-    return 'tab=play&duo=' + encodeURIComponent(a.join('~'));
+    // 12/01: 카톡이 ~ · % 같은 글자가 든 링크를 첫 화면으로 바꿔 여는 일이 있어, 영문·숫자·-·_ 만 쓰는 형태로 보냄 (예전 ~ 링크도 그대로 열림)
+    return 'tab=play&duo=' + duoB64(a.join('~'));
   }
+  function duoB64(t) { const u = new TextEncoder().encode(t); let b = ''; u.forEach((x) => { b += String.fromCharCode(x); }); return 'z' + btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function duoUnB64(t) { try { let b = t.slice(1).replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; const s = atob(b); return new TextDecoder().decode(Uint8Array.from(s, (c) => c.charCodeAt(0))); } catch (e) { return ''; } }
   function duoParse(s) {
-    const a = String(s || '').split('~'); const ok = (t) => !!MBTI[t]; const pc = (x) => String(x || '').split('_')[0].split('.').map(Number).slice(0, 4), tv = (x) => tvDec(String(x || '').split('_')[1]);
+    s = String(s || ''); if (/^z[\w-]+$/.test(s) && s.indexOf('~') < 0) s = duoUnB64(s);
+    const a = s.split('~'); const ok = (t) => !!MBTI[t]; const pc = (x) => String(x || '').split('_')[0].split('.').map(Number).slice(0, 4), tv = (x) => tvDec(String(x || '').split('_')[1]);
     if (!/^[a-z0-9]{6,10}$/.test(a[0] || '') || !ok(a[1])) return null;
     const D = { room: a[0], ta: a[1], pa: pc(a[2]), va: tv(a[2]), rel: DUO_REL[a[3]] ? a[3] : 'couple', bud: [0, 3000, 5000, 8000].includes(+a[4]) ? +a[4] : 5000, a: (a[5] || '').slice(0, 10), how: 'link' };
     if (ok(a[6])) { D.tb = a[6]; D.pb = pc(a[7]); D.vb = tv(a[7]); D.b = (a[8] || '').slice(0, 10); }
@@ -6296,7 +6307,7 @@ body.nlnoscroll { overflow: hidden; }
     const url = duoUrl(code);
     kakaoReady().then((K) => {
       if (K && K.Share) {
-        try { K.Share.sendDefault({ objectType: 'feed', content: { title, description: desc, imageUrl: 'https://carsquad.kr/og.png', link: { mobileWebUrl: url, webUrl: url } }, buttons: [{ title: btnTxt, link: { mobileWebUrl: url, webUrl: url } }] }); return; } catch (e) {}
+        try { K.Share.sendDefault({ objectType: 'feed', content: { title, description: desc, imageUrl: 'https://carsquad.kr/og.png', imageWidth: 1200, imageHeight: 630, link: { mobileWebUrl: url, webUrl: url } }, buttons: [{ title: btnTxt, link: { mobileWebUrl: url, webUrl: url } }] }); return; } catch (e) {}
       }
       shareLink(code, title + '\n' + desc, btn);
     });
@@ -6591,6 +6602,7 @@ body.nlnoscroll { overflow: hidden; }
 
   // ------------------------------------------------------------------ 홈
   const UPDATES = [
+    ['12.01', '둘이 같이 — 상대가 카톡으로 보낸 결과 링크를 열면 첫 화면으로 가던 문제를 고쳤어요. 16유형 도감·결과의 대표 차 예시도 새 추천과 맞췄어요'],
     ['12.01', '차 MBTI 새로워졌어요 — 질문이 매번 섞여 나오고, 내 답에 맞춘 나만의 TOP5가 생겼어요. 둘이 같이는 둘 다 만족하는 차·각자 픽으로 나눠 보여 줘요. 오락실 결과마다 카톡 공유 버튼도 생겼어요'],
     ['12.01', '차 MBTI 둘이 같이 — 카톡으로 받은 링크를 열면 첫 화면으로 가던 문제를 고쳤어요'],
     ['11.30', '차 MBTI 유형별 1위 추천은 중국 브랜드 차를 빼고 골라요 (2위부터는 점수 순 그대로)'],
