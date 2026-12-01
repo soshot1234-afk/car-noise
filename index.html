@@ -1,5 +1,7 @@
 <!doctype html>
 <html lang="ko"><head>
+<style>/* 첫 화면 깜빡임 방지: 새 화면(nlroot)이 준비될 때까지 예전 화면을 가리고 밝은 바탕만 보임 */html.nlwait:not(.nlroot),html.nlwait:not(.nlroot) body{background:#f6f7f9!important}html.nlwait:not(.nlroot) body{visibility:hidden}</style>
+<script>(function(){if(/[?&]look=off/.test(location.search))return;var d=document.documentElement;d.classList.add('nlwait');setTimeout(function(){d.classList.remove('nlwait');},3000);})();</script>
 <script>/* 예전 주소(carsquad.pages.dev)에서 넘어온 기록 받기: 새 주소에 없는 것만 채움 */(function(){var m=location.hash.match(/^#cs_move=([\w-]+)(?:&cs_h=(.*))?$/);if(!m)return;try{var b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';var d=JSON.parse(decodeURIComponent(escape(atob(b))));for(var k in d){if(localStorage.getItem(k)==null)localStorage.setItem(k,d[k]);}localStorage.setItem('cs_moved',new Date().toISOString().slice(0,10));}catch(e){}history.replaceState(null,'',location.pathname+location.search+(m[2]?'#'+decodeURIComponent(m[2]):''));})();</script>
 <script>/* 예전 주소(깃허브·carrodor)로 오면 새 주소로 이동 */(function(){var h=location.hostname,p=location.pathname;if(/github\.io$/.test(h)){p=p.replace(/^\/car-noise/,'');}else if(!/(^|\.)carrodor\.pages\.dev$|^carsquad\.pages\.dev$/.test(h)){return;}location.replace('https://carsquad.kr'+p+location.search+location.hash);})();</script>
 <script>/* 둘이 같이 카톡 링크(?tab=play&duo=…)로 들어오면 # 주소로 옮겨서 받는 화면을 엶 */(function(){var q=location.search;if(!/[?&]duo=/.test(q))return;history.replaceState(null,'',location.pathname+'#'+q.slice(1));})();</script>
