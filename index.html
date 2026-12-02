@@ -5047,7 +5047,7 @@ body.nlnoscroll { overflow: hidden; }
     await ptFont(PT.style);
     const TF = (z) => `${PT.style === 'hero' ? '900 ' : ''}${z}px "ptf_${PT_FONT[PT.style] || ''}", Jalnan, "Pretendard Variable", Pretendard, sans-serif`;
     const n = PT.cast || r.md || shortName(r.name), st = PT.style, ph = await ptLoadPhoto(r), img = ph.img ? ptMosaic(ph.img) : null;
-    const D = RVDATA || {}, arr = r.free ? [] : rvList(D, r.id), title = (PT.title || ptTitles(r)[0]).slice(0, 14);
+    const D = RVDATA || {}, arr = r.free ? [] : rvList(D, r.id), title = (PT.title || ptTitles(r)[0]).slice(0, 20);
     const stars = '★'.repeat(PT.s) + '☆'.repeat(5 - PT.s), tag = PT.line ? `“${PT.line}”` : PT.good.length ? PT.good.join(' · ') : n + ', 한 줄로 말하자면';
     const fit = (t, font, max, s0, s1) => { let s = s0; g.font = font(s); while (s > s1 && g.measureText(t).width > max) { s -= 4; g.font = font(s); } return s; };
     const spaced = (t, x, y, sp) => { const ch = [...t], ws = ch.map((c) => g.measureText(c).width), tw = ws.reduce((a, b) => a + b, 0) + sp * (ch.length - 1); let xx = x - tw / 2; g.textAlign = 'left'; ch.forEach((c, i) => { g.fillText(c, xx, y); xx += ws[i] + sp; }); g.textAlign = 'center'; };
@@ -5356,7 +5356,7 @@ body.nlnoscroll { overflow: hidden; }
     try {
       const a = JSON.parse(v); if (!Array.isArray(a) || !byId[a[0]]) return false;
       const t = (x, n) => { x = String(x || '').replace(/\s+/g, ' ').trim().slice(0, n); return x && !rvCheck(x) ? x : ''; };
-      Object.assign(PT, { id: a[0], style: PT_STY.some((q) => q[0] === a[1]) ? a[1] : 'racing', title: t(a[2], 14), mine: true, cast: t(a[3], 10), dir: '', line: t(a[4], 40), s: Math.max(0, Math.min(5, a[5] | 0)), ph: 'app', up: null, blur: [], stage: 'view' });
+      Object.assign(PT, { id: a[0], style: PT_STY.some((q) => q[0] === a[1]) ? a[1] : 'racing', title: t(a[2], 20), mine: true, cast: t(a[3], 10), dir: '', line: t(a[4], 40), s: Math.max(0, Math.min(5, a[5] | 0)), ph: 'app', up: null, blur: [], stage: 'view' });
       if (!PT.title) PT.mine = false; return true;
     } catch (e) { return false; }
   }
@@ -5414,7 +5414,7 @@ body.nlnoscroll { overflow: hidden; }
     // 3 포스터 글씨: 직접 입력
     const s3 = sec('3. 포스터 글씨', '비워 두면 자동으로 채워요');
     const field = (lab, ph, max, get, set, tip) => { const w = s3.appendChild(el('label', 'ptfield')); w.appendChild(el('span', null, lab)); const i = w.appendChild(el('input', 'ptin')); i.maxLength = max; i.placeholder = ph; i.value = get(); const warn = s3.appendChild(el('p', 'ptwarn')); if (tip) w.appendChild(el('small', null, tip)); i.addEventListener('input', () => { const t = i.value.trim().replace(/\s+/g, ' '); const bad = t ? rvCheck(t) : ''; warn.textContent = bad; set(bad ? '' : t); redraw(); }); return i; };
-    const ti = field('영화 제목', '직접 쓰기 (14자) · 아래 추천을 눌러도 돼요', 14, () => (PT.mine ? PT.title : ''), (t) => { PT.title = t; PT.mine = !!t; if (!t) titles(); [...tw.children].forEach((x) => x.setAttribute('aria-pressed', PT.title === x.textContent)); });
+    const ti = field('영화 제목', '직접 쓰기 (20자) · 아래 추천을 눌러도 돼요', 20, () => (PT.mine ? PT.title : ''), (t) => { PT.title = t; PT.mine = !!t; if (!t) titles(); [...tw.children].forEach((x) => x.setAttribute('aria-pressed', PT.title === x.textContent)); });
     const tw = s3.appendChild(el('div', 'ptchips ptrec'));
     function titles() { tw.textContent = ''; const L = ptTitles(r); if (!PT.title) PT.title = L[0]; L.forEach((t) => { const b = tw.appendChild(btnEl('chip sm', t, () => { PT.title = t; PT.mine = false; ti.value = ''; [...tw.children].forEach((x) => x.setAttribute('aria-pressed', x === b)); redraw(); })); b.setAttribute('aria-pressed', PT.title === t); }); }
     field('주연 (차 이름)', `${r.md || shortName(r.name)} · 애칭도 좋아요 (예: 우리 흰둥이)`, 10, () => PT.cast, (t) => { PT.cast = t; if (!PT.mine) { PT.title = ''; titles(); } });
