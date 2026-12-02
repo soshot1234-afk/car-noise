@@ -5399,7 +5399,7 @@ body.nlnoscroll { overflow: hidden; }
     const sec = (t, sm) => { const s = c.appendChild(el('div', 'ptsec')); const p = s.appendChild(el('p', 'ptlab', t)); if (sm) p.appendChild(el('small', null, sm)); return s; };
     const chips = (s, arr, on, tap) => { const w = s.appendChild(el('div', 'ptchips')); arr.forEach(([k, t]) => { const b = w.appendChild(btnEl('chip sm', t, () => { tap(k); [...w.children].forEach((x, j) => x.setAttribute('aria-pressed', on(arr[j][0]))); })); b.setAttribute('aria-pressed', on(k)); }); return w; };
     // 1 포스터 모양
-    chips(sec('1. 포스터 고르기', '18가지 · 고르면 색·글씨·구도가 바뀌어요'), PT_STY, (k) => PT.style === k, (k) => { PT.style = k; if (!PT.mine) PT.title = ''; titles(); redraw(); });
+    chips(sec('1. 포스터 고르기', '19가지 · 고르면 색·글씨·구도가 바뀌어요'), PT_STY, (k) => PT.style === k, (k) => { PT.style = k; if (!PT.mine) PT.title = ''; titles(); redraw(); });
     // 2 사진
     const s6 = sec('2. 사진', '내 사진은 이 폰 안에서만 쓰이고 어디에도 올라가지 않아요');
     const fi = el('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true; s6.appendChild(fi);
