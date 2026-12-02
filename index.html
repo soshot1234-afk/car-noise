@@ -5043,7 +5043,7 @@ body.nlnoscroll { overflow: hidden; }
     let pcol = '#8a8f99';
     // 별점·크레딧·주소: 템플릿마다 자리·정렬·색을 다르게
     const F = (o) => { const al = o.align || 'center', x = o.x == null ? W / 2 : o.x, y = o.y, mw = o.w || W - 120; g.textAlign = al; pcol = o.sub;
-      if (PT.s) { g.font = P('800', o.ss || 40); g.fillStyle = o.star; if (al === 'center') spaced(stars, x, y, 6); else g.fillText(stars, x, y); g.textAlign = al; }
+      if (PT.s && !o.ns) { g.font = P('800', o.ss || 40); g.fillStyle = o.star; if (al === 'center') spaced(stars, x, y, 6); else g.fillText(stars, x, y); g.textAlign = al; }
       g.fillStyle = o.sub; g.font = P('600', o.cs || 24); wrapLines(g, cred, mw, 2).forEach((l, i) => g.fillText(l, x, y + 50 + i * 32));
       g.fillStyle = o.ink; g.font = P('800', 28); g.fillText('carsquad.kr', x, y + 122); g.textAlign = 'center'; };
     const X = { // 포스터 템플릿: 영화 분위기(색·구도·글씨)만 참고, 제목 글자·로고·인물은 쓰지 않음
@@ -5060,17 +5060,19 @@ body.nlnoscroll { overflow: hidden; }
         g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = P('800', 34); g.fillText('주연 ' + n, 60, 1150);
         F({ y: 1190, align: 'left', x: 60, sub: '#bdbdbd', ink: '#fff', star: '#e2554c', ss: 34 });
       },
-      retro() { // 레트로 레이스: 위는 파랑 제목판, 아래는 빨강 위 흰 동그라미(경주 번호판) 안 사진
-        g.fillStyle = '#1f4f9e'; g.fillRect(0, 0, W, 620); g.fillStyle = '#c8102e'; g.fillRect(0, 620, W, PH - 620);
-        g.fillStyle = '#efe4cc'; [W / 2 - 60, W / 2 + 20].forEach((x) => g.fillRect(x, 0, 40, 600));
-        g.fillStyle = '#1f4f9e'; g.fillRect(0, 70, W, 470);
-        g.fillStyle = '#efe4cc'; g.font = P('800', 28); wrapLines(g, tag, W - 160, 2).forEach((l, i) => g.fillText(l, W / 2, 140 + i * 40));
-        const { L, z } = lines2(title, TF, W - 140, 150); L.forEach((l, i) => { g.fillStyle = '#0d2a5c'; g.fillText(l, W / 2 + 7, 240 + z + i * z + 7); g.fillStyle = '#efe4cc'; g.fillText(l, W / 2, 240 + z + i * z); });
-        g.fillStyle = '#fff'; g.beginPath(); g.arc(W / 2, 830, 250, 0, 7); g.fill(); clipPh(() => g.arc(W / 2, 830, 228, 0, 7), W / 2 - 228, 602, 456, 456, 0.6);
-        g.strokeStyle = '#1b1d22'; g.lineWidth = 6; g.beginPath(); g.arc(W / 2, 830, 228, 0, 7); g.stroke();
-        for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(30,20,10,${rnd() * 0.1})`; g.fillRect(rnd() * W, rnd() * PH, 2, 2); }
-        g.fillStyle = '#efe4cc'; g.font = P('800', 30); spaced('주연 ' + n, W / 2, 1126, 10);
-        F({ y: 1172, sub: '#f3d3c8', ink: '#fff', star: '#efe4cc', ss: 34 });
+      retro() { // 레트로 레이스: 크림색 종이, 체크 깃발 띠, 기울인 평행사변형 사진과 경주 번호 원, 아래로 흐르는 세 줄 속도 띠
+        g.fillStyle = '#f1e6cf'; g.fillRect(0, 0, W, PH);
+        for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(90,60,20,${rnd() * 0.08})`; g.fillRect(rnd() * W, rnd() * PH, 2, 2); }
+        for (let x = 0; x < W; x += 30) for (let y = 0; y < 2; y++) if ((x / 30 + y) % 2 === 0) { g.fillStyle = '#1b1d22'; g.fillRect(x, 40 + y * 30, 30, 30); }
+        g.textAlign = 'left'; g.fillStyle = '#7a5a36'; g.font = P('800', 28); wrapLines(g, tag, W - 140, 2).forEach((l, i) => g.fillText(l, 70, 150 + i * 40));
+        const { L, z } = lines2(title, TF, W - 160, 140); g.save(); g.transform(1, 0, -0.18, 1, 0, 0); L.forEach((l, i) => { const y = 200 + z + i * z * 0.98; g.fillStyle = '#e2554c'; g.fillText(l, 100 + 9 + y * 0.18, y + 7); g.fillStyle = '#1b1d22'; g.fillText(l, 100 + y * 0.18, y); }); g.restore();
+        const top = 250 + z * L.length, bot = top + 520;
+        ['#e2554c', '#e5a443', '#c8d758'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); const y = bot - 150 + i * 46; g.moveTo(0, y); g.lineTo(W - 260 - i * 60, y); g.lineTo(W - 300 - i * 60, y + 34); g.lineTo(0, y + 34); g.closePath(); g.fill(); });
+        const pg = (d) => () => { g.moveTo(180 - d, top - d); g.lineTo(W - 40 + d, top - d); g.lineTo(W - 180 + d, bot - 180 + d); g.lineTo(40 - d, bot - 180 + d); g.closePath(); };
+        g.fillStyle = '#1b1d22'; g.beginPath(); pg(12)(); g.fill(); clipPh(pg(0), 40, top, W - 80, bot - 180 - top, 0.6); g.save(); g.beginPath(); pg(0)(); g.clip(); blend('soft-light', '#ffb060', 0.45, 0, top, W, bot - top); g.restore();
+        const nx = W - 150, ny = top + 10; g.fillStyle = '#fff'; g.beginPath(); g.arc(nx, ny, 80, 0, 7); g.fill(); g.strokeStyle = '#1b1d22'; g.lineWidth = 8; g.stroke(); g.fillStyle = '#1b1d22'; g.font = P('900', 84); g.textAlign = 'center'; g.fillText(r.yr ? String(r.yr).slice(-2) : '24', nx, ny + 30);
+        g.textAlign = 'left'; g.fillStyle = '#1b1d22'; g.font = P('900', 32); g.fillText('주연 ' + n, 70, bot + 60);
+        F({ y: bot + 110, align: 'left', x: 70, sub: '#6a5a44', ink: '#1b1d22', star: '#e2554c', ss: 34 });
       },
       noir() { // 느와르: 칠흑 속 위쪽 얇은 제목, 가운데 가로로 긴 흑백 띠 사진, 넓은 여백
         g.fillStyle = '#000'; g.fillRect(0, 0, W, PH);
@@ -5082,29 +5084,41 @@ body.nlnoscroll { overflow: hidden; }
         g.fillStyle = '#bdbdbd'; g.font = P('300', 28); spaced('주연 ' + n, W / 2, 1010, 18);
         F({ y: 1160, sub: '#7a7a7a', ink: '#d9d9d9', star: '#d9d9d9', ss: 30 });
       },
-      western() { // 웨스턴: 세 칸 세로 패널(좋은 점·아쉬운 점·매력) + 위쪽 낡은 큰 제목
-        const bg = g.createLinearGradient(0, 0, 0, PH); bg.addColorStop(0, '#e8a453'); bg.addColorStop(1, '#5a2a10'); g.fillStyle = bg; g.fillRect(0, 0, W, PH);
-        g.fillStyle = '#3a1a08'; g.font = P('800', 28); wrapLines(g, tag, W - 160, 2).forEach((l, i) => g.fillText(l, W / 2, 80 + i * 40));
-        g.save(); g.translate(W / 2, 270); g.rotate(-0.03); const z = ttl(TF, 140, W - 100); g.lineJoin = 'round'; g.lineWidth = Math.round(z / 8); g.strokeStyle = '#f6d7a1'; g.strokeText(title, 0, 0); g.fillStyle = '#b8321b'; g.fillText(title, 0, 0); g.restore();
-        const lab = [PT.good[0] || '좋은 차', PT.bad[0] || '나쁜 차', PT.good[1] || '이상한 매력'], tints = ['#e0a060', '#9a3a20', '#c8b070'];
-        [0, 1, 2].forEach((i) => { const x = 40 + i * 340, y = 340, w = 320, h = 620; g.fillStyle = '#2a1206'; g.fillRect(x - 6, y - 6, w + 12, h + 12); box(x, y, w, h, 0.6, [0.15, 0.5, 0.88][i]); blend('saturation', '#808080', 0.85, x, y, w, h); blend('multiply', tints[i], 0.6, x, y, w, h);
-          g.fillStyle = '#2a1206'; g.fillRect(x - 6, y + h + 6, w + 12, 64); g.fillStyle = '#f6d7a1'; g.font = J(30); g.fillText(lab[i], x + w / 2, y + h + 50); });
-        for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(255,225,170,${rnd() * 0.16})`; g.fillRect(rnd() * W, rnd() * PH, 2 + rnd() * 3, 2); }
-        g.fillStyle = '#f6d7a1'; g.font = P('800', 28); spaced('주연 ' + n, W / 2, 1090, 10);
-        F({ y: 1140, sub: '#e8c9a0', ink: '#f6d7a1', star: '#f1b45a', ss: 32 });
+      western() { // 웨스턴: 나무 벽에 못 박힌 낡은 수배 전단, 별점은 '현상금'
+        for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? '#55331b' : '#4a2c16'; g.fillRect(i * 120, 0, 120, PH); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(i * 120 + 118, 0, 3, PH); }
+        for (let i = 0; i < 90; i++) { g.strokeStyle = `rgba(25,12,4,${rnd() * 0.35})`; g.lineWidth = 1 + rnd() * 2; const x = rnd() * W; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 12, PH / 3, x - 12, PH * 2 / 3, x + 6, PH); g.stroke(); }
+        g.save(); g.translate(W / 2, 590); g.rotate(-0.022); const pw = 900, pq = 1080;
+        g.beginPath(); for (let i = 0; i <= 20; i++) g.lineTo(-pw / 2 + pw * i / 20, -pq / 2 + (rnd() - 0.5) * 16); for (let i = 0; i <= 26; i++) g.lineTo(pw / 2 + (rnd() - 0.5) * 16, -pq / 2 + pq * i / 26); for (let i = 20; i >= 0; i--) g.lineTo(-pw / 2 + pw * i / 20, pq / 2 + (rnd() - 0.5) * 16); for (let i = 26; i >= 0; i--) g.lineTo(-pw / 2 + (rnd() - 0.5) * 16, -pq / 2 + pq * i / 26); g.closePath();
+        g.save(); g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = 34; g.shadowOffsetY = 12; g.fillStyle = '#ead6a8'; g.fill(); g.restore();
+        const sn = g.createRadialGradient(0, 0, 220, 0, 0, 660); sn.addColorStop(0, 'rgba(130,80,25,0)'); sn.addColorStop(1, 'rgba(110,60,15,.5)'); g.fillStyle = sn; g.fill();
+        for (let i = 0; i < 1200; i++) { g.fillStyle = `rgba(90,50,15,${rnd() * 0.12})`; g.fillRect(-pw / 2 + rnd() * pw, -pq / 2 + rnd() * pq, 2 + rnd() * 3, 2); }
+        g.fillStyle = '#3a1d0c'; g.font = P('900', 74); spaced('현상수배', 0, -440, 40);
+        g.fillRect(-380, -405, 760, 5); g.fillRect(-380, -394, 760, 2);
+        g.fillStyle = '#2a1408'; g.fillRect(-370, -370, 740, 470); box(-360, -360, 720, 450, 0.6); blend('saturation', '#808080', 0.9, -360, -360, 720, 450); blend('multiply', '#c9955a', 0.75, -360, -360, 720, 450);
+        const z = ttl(TF, 120, 780); g.fillStyle = '#6a1c0c'; g.fillText(title, 0, 200);
+        g.fillStyle = '#3a1d0c'; g.font = P('800', 30); spaced('주연 ' + n, 0, 256, 10);
+        g.fillStyle = '#5a3a1c'; g.font = P('700', 27); wrapLines(g, tag, 720, 2).forEach((l, i) => g.fillText(l, 0, 312 + i * 38));
+        g.fillRect(-380, 382, 760, 2);
+        if (PT.s) { g.fillStyle = '#3a1d0c'; g.font = P('900', 46); g.fillText('현상금  ' + stars, 0, 452); }
+        [[-pw / 2 + 34, -pq / 2 + 34], [pw / 2 - 34, -pq / 2 + 34], [-pw / 2 + 34, pq / 2 - 34], [pw / 2 - 34, pq / 2 - 34]].forEach(([x, y]) => { g.fillStyle = '#2a2420'; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); g.fillStyle = '#8a8078'; g.beginPath(); g.arc(x - 3, y - 3, 4, 0, 7); g.fill(); });
+        [[300, -180], [350, 330]].forEach(([x, y]) => { g.fillStyle = '#1a0c04'; g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill(); g.strokeStyle = 'rgba(60,30,10,.6)'; g.lineWidth = 3; for (let k = 0; k < 6; k++) { const a = rnd() * 7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 34, y + Math.sin(a) * 34); g.stroke(); } });
+        g.restore();
+        F({ y: 1172, ns: 1, sub: '#e8c9a0', ink: '#f6d7a1', star: '#f1b45a' });
       },
-      disaster() { // 재난: 화면 대부분을 덮는 파도, 가운데 큰 제목, 차는 아래 띠에 작게
-        const bg = g.createLinearGradient(0, 0, 0, PH); bg.addColorStop(0, '#46596b'); bg.addColorStop(1, '#0b141c'); g.fillStyle = bg; g.fillRect(0, 0, W, PH);
-        box(0, 760, W, 330, 0.62); blend('multiply', '#5a7c96', 0.5, 0, 760, W, 330);
-        const wv = g.createLinearGradient(0, 0, 0, 900); wv.addColorStop(0, 'rgba(235,248,252,.98)'); wv.addColorStop(0.4, 'rgba(110,165,185,.95)'); wv.addColorStop(1, 'rgba(25,60,78,.6)');
-        g.fillStyle = wv; g.beginPath(); g.moveTo(-60, 900); g.bezierCurveTo(-20, 360, 380, 40, 900, 60); g.bezierCurveTo(1120, 70, 1160, 260, 1020, 330); g.bezierCurveTo(900, 260, 760, 330, 730, 470); g.bezierCurveTo(700, 700, 420, 860, -60, 960); g.fill();
-        g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 8; g.beginPath(); g.moveTo(20, 700); g.bezierCurveTo(80, 330, 420, 70, 900, 70); g.stroke();
-        for (let i = 0; i < 320; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * 0.55})`; g.beginPath(); g.arc(560 + rnd() * 520, 40 + rnd() * 380, 1 + rnd() * 5, 0, 7); g.fill(); }
-        g.strokeStyle = 'rgba(210,225,240,.2)'; g.lineWidth = 2; for (let i = 0; i < 140; i++) { const x = rnd() * W, y = rnd() * 1100; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 22, y + 64); g.stroke(); }
-        const { L, z } = lines2(title, TF, W - 100, 180); g.save(); g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 26; g.fillStyle = '#fff'; const ty = 470 + (L.length - 1) * z * 1.02 + (L.length === 1 ? z / 2 : 0); L.forEach((l, i) => g.fillText(l, W / 2, 470 + i * z * 1.02 + (L.length === 1 ? z / 2 : 0))); g.font = P('800', 30); wrapLines(g, tag, W - 160, 2).forEach((l, i) => g.fillText(l, W / 2, ty + 70 + i * 42)); g.restore();
-        fade(940, 1091, 'rgba(11,20,28,0)', 'rgba(11,20,28,1)'); g.fillStyle = '#0b141c'; g.fillRect(0, 1090, W, PH - 1090);
-        g.fillStyle = '#9fc3d8'; g.font = P('800', 30); spaced('주연 ' + n, W / 2, 1120, 10);
-        F({ y: 1166, sub: '#8fa5b5', ink: '#fff', star: '#9fc3d8', ss: 32 });
+      disaster() { // 재난: 붉은 잿빛 하늘에 떨어지는 불덩이, 땅을 가르는 빛나는 균열, 위쪽 갈라진 큰 제목
+        box(0, 0, W, PH, 0.6); blend('saturation', '#808080', 0.6, 0, 0, W, PH); blend('multiply', '#b8643a', 0.8, 0, 0, W, PH);
+        fade(0, 640, 'rgba(36,10,4,.96)', 'rgba(36,10,4,0)');
+        g.save(); g.globalCompositeOperation = 'screen'; for (let i = 0; i < 6; i++) { const x = 160 + rnd() * 860, y = 40 + rnd() * 620, Lm = 120 + rnd() * 220; const mg = g.createLinearGradient(x - Lm, y - Lm * 0.7, x, y); mg.addColorStop(0, 'rgba(255,120,30,0)'); mg.addColorStop(1, 'rgba(255,220,150,1)'); g.strokeStyle = mg; g.lineWidth = 3 + rnd() * 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - Lm, y - Lm * 0.7); g.lineTo(x, y); g.stroke(); g.shadowColor = 'rgba(255,160,60,1)'; g.shadowBlur = 20; g.fillStyle = '#fff3d0'; g.beginPath(); g.arc(x, y, 4 + rnd() * 6, 0, 7); g.fill(); g.shadowBlur = 0; } g.restore();
+        const C = [[-20, 960]]; let cx = -20; while (cx < W + 20) { cx += 40 + rnd() * 60; C.push([cx, 960 + (rnd() - 0.5) * 90]); }
+        g.save(); g.lineJoin = 'miter'; g.shadowColor = 'rgba(255,110,20,1)'; g.shadowBlur = 44; g.strokeStyle = '#ff9a2e'; g.lineWidth = 16; g.beginPath(); C.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.lineWidth = 5; g.strokeStyle = '#fff1c0'; g.stroke();
+        for (let k = 0; k < 9; k++) { const p = C[1 + Math.floor(rnd() * (C.length - 2))]; let x = p[0], y = p[1]; g.lineWidth = 4; g.strokeStyle = '#ff9a3a'; g.beginPath(); g.moveTo(x, y); const dir = rnd() < 0.5 ? -1 : 1; for (let s = 0; s < 4; s++) { x += (rnd() - 0.5) * 80; y += dir * (16 + rnd() * 34); g.lineTo(x, y); } g.stroke(); } g.restore();
+        for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(${200 + rnd() * 55 | 0},${170 + rnd() * 50 | 0},150,${rnd() * 0.45})`; g.fillRect(rnd() * W, rnd() * 1100, 2 + rnd() * 3, 2 + rnd() * 3); }
+        fade(1010, 1110, 'rgba(20,8,4,0)', 'rgba(20,8,4,1)'); g.fillStyle = '#140804'; g.fillRect(0, 1110, W, PH - 1110);
+        const { L, z } = lines2(title, TF, W - 100, 176); L.forEach((l, i) => { const y = 110 + z + i * z; g.fillStyle = 'rgba(255,80,20,.75)'; g.fillText(l, W / 2 + 7, y + 7); g.fillStyle = '#fff4e6'; g.fillText(l, W / 2, y); });
+        const ty = 110 + z + (L.length - 1) * z; g.strokeStyle = 'rgba(36,10,4,1)'; g.lineWidth = 7; g.beginPath(); let x = 40, y = 120; g.moveTo(x, y); while (x < W - 40) { x += 50 + rnd() * 50; y = 120 + (x / W) * (ty - 100) + (rnd() - 0.5) * 50; g.lineTo(x, y); } g.stroke();
+        g.fillStyle = '#ffd7b0'; g.font = P('800', 30); wrapLines(g, tag, W - 160, 2).forEach((l, i) => g.fillText(l, W / 2, ty + 74 + i * 42));
+        g.fillStyle = '#ffb347'; g.font = P('800', 30); spaced('주연 ' + n, W / 2, 1100, 10);
+        F({ y: 1160, sub: '#c9a58a', ink: '#fff', star: '#ffb347', ss: 32 });
       },
       era() { // 시대극: 어두운 나무판 위에 비스듬히 놓인 바랜 옛날 사진(모서리 끼우개)
         g.fillStyle = '#2a1a10'; g.fillRect(0, 0, W, PH); for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(${60 + rnd() * 30 | 0},${36 + rnd() * 20 | 0},20,.35)`; g.fillRect(0, rnd() * PH, W, 2 + rnd() * 6); }
@@ -5136,14 +5150,19 @@ body.nlnoscroll { overflow: hidden; }
         g.fillStyle = '#23262b'; g.font = P('600', 26); g.fillText('주연 ' + n, 82, 1010); g.fillStyle = '#9a9ea6'; g.font = P('500', 22); g.fillText('a carsquad film', 82, 1046); g.textAlign = 'center';
         F({ y: 1150, align: 'left', x: 80, sub: '#7a7f88', ink: '#23262b', star: '#45607a', ss: 30, w: W - 160 });
       },
-      dream() { // 꿈의 밤: 보랏빛 꽉 찬 사진 한가운데 비스듬한 노란 제목, 둥근 조명
-        box(0, 0, W, PH, 0.55); blend('multiply', '#4a3a9a', 0.7, 0, 0, W, PH); blend('screen', '#1a1650', 0.4, 0, 0, W, PH);
-        for (let i = 0; i < 200; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * 0.9})`; g.beginPath(); g.arc(rnd() * W, rnd() * 420, rnd() * 2, 0, 7); g.fill(); }
-        g.save(); g.globalCompositeOperation = 'screen'; const sp = g.createRadialGradient(W / 2, 620, 20, W / 2, 620, 430); sp.addColorStop(0, 'rgba(255,214,120,.55)'); sp.addColorStop(1, 'rgba(255,214,120,0)'); g.fillStyle = sp; g.fillRect(0, 160, W, 920); g.restore();
-        fade(0, 220, 'rgba(26,22,80,.9)', 'rgba(26,22,80,0)'); fade(960, PH, 'rgba(30,18,60,0)', 'rgba(30,18,60,1)');
-        g.fillStyle = '#f4e3ff'; g.font = TF(38); wrapLines(g, tag, W - 200, 2).forEach((l, i) => spaced(l, W / 2, 110 + i * 46, 2));
-        const { L, z } = lines2(title, TF, W - 160, 150); g.save(); g.translate(W / 2, 600); g.transform(1, 0, -0.22, 1, 0, 0); g.shadowColor = 'rgba(255,200,80,.9)'; g.shadowBlur = 24; g.fillStyle = '#ffd25a'; L.forEach((l, i) => g.fillText(l, 0, i * z * 1.05)); g.restore();
-        g.fillStyle = '#f4e3ff'; g.font = P('600', 28); spaced('주연 ' + n, W / 2, 620 + L.length * z * 1.05, 12);
+      dream() { // 꿈의 밤: 별 가득한 보랏빛 하늘에 네온 간판 제목, 아래 언덕과 가로등 너머 보랏빛 사진
+        const sky = g.createLinearGradient(0, 0, 0, 760); sky.addColorStop(0, '#120f38'); sky.addColorStop(0.6, '#3d2a7a'); sky.addColorStop(1, '#a85a98'); g.fillStyle = sky; g.fillRect(0, 0, W, PH);
+        for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * 0.9})`; g.beginPath(); g.arc(rnd() * W, rnd() * 700, rnd() * 2.2, 0, 7); g.fill(); }
+        g.save(); g.shadowColor = 'rgba(255,240,200,.9)'; g.shadowBlur = 50; g.fillStyle = '#fff3d6'; g.beginPath(); g.arc(W - 160, 140, 58, 0, 7); g.fill(); g.restore();
+        const { L, z } = lines2(title, TF, W - 320, 130), sh = L.length * z * 1.1 + 90, sy0 = 250;
+        g.save(); g.shadowColor = '#ff5fae'; g.shadowBlur = 30; g.strokeStyle = '#ff8cc6'; g.lineWidth = 7; rr(g, 120, sy0, W - 240, sh, 44); g.stroke(); g.lineWidth = 3; g.strokeStyle = '#ffd1ea'; rr(g, 138, sy0 + 18, W - 276, sh - 36, 32); g.stroke(); g.restore();
+        g.save(); g.shadowColor = 'rgba(255,200,80,1)'; g.shadowBlur = 28; g.fillStyle = '#ffe07a'; L.forEach((l, i) => g.fillText(l, W / 2, sy0 + 45 + z * 0.9 + i * z * 1.1)); g.restore();
+        g.fillStyle = '#f4e3ff'; g.font = P('600', 28); wrapLines(g, tag, W - 200, 2).forEach((l, i) => g.fillText(l, W / 2, sy0 + sh + 60 + i * 40));
+        const py = 760; box(0, py, W, 340, 0.62); blend('saturation', '#808080', 0.7, 0, py, W, 340); blend('multiply', '#7a5ac0', 0.8, 0, py, W, 340); blend('screen', '#3a1e6a', 0.35, 0, py, W, 340); fade(py, py + 90, 'rgba(168,90,152,1)', 'rgba(168,90,152,0)');
+        g.fillStyle = '#120c2a'; g.beginPath(); g.moveTo(0, PH); g.lineTo(0, 1080); g.bezierCurveTo(300, 1020, 640, 1060, W, 1000); g.lineTo(W, PH); g.closePath(); g.fill();
+        g.strokeStyle = '#120c2a'; g.lineWidth = 10; g.beginPath(); g.moveTo(170, 1060); g.lineTo(170, 800); g.quadraticCurveTo(170, 770, 205, 770); g.stroke(); g.fillStyle = '#120c2a'; g.fillRect(190, 770, 46, 22);
+        g.save(); g.globalCompositeOperation = 'screen'; const lg = g.createRadialGradient(213, 800, 4, 213, 800, 200); lg.addColorStop(0, 'rgba(255,220,130,.95)'); lg.addColorStop(1, 'rgba(255,220,130,0)'); g.fillStyle = lg; g.fillRect(0, 600, 460, 420); g.restore();
+        g.fillStyle = '#ffd25a'; g.font = P('700', 30); spaced('주연 ' + n, W / 2, 1110, 12);
         F({ y: 1160, sub: '#b9acd9', ink: '#f4e3ff', star: '#ffd25a', ss: 32 });
       },
       radio() { // 라디오: 카세트테이프 — 라벨에 제목, 테이프 창 안에 사진
@@ -5158,16 +5177,17 @@ body.nlnoscroll { overflow: hidden; }
         g.fillStyle = '#3d332c'; g.beginPath(); g.moveTo(230, 980); g.lineTo(300, 860); g.lineTo(W - 300, 860); g.lineTo(W - 230, 980); g.fill(); [360, 480, 600, 720].forEach((x) => { g.fillStyle = '#1a1512'; g.beginPath(); g.arc(x, 930, 16, 0, 7); g.fill(); });
         F({ y: 1070, sub: '#3a1a0c', ink: '#2b1408', star: '#2b2420', ss: 36 });
       },
-      sageuk() { // 사극: 꽉 찬 어두운 바다·불빛, 오른쪽 세로 금빛 제목, 왼쪽 세로 한 줄
-        g.fillStyle = '#05090c'; g.fillRect(0, 0, W, PH); box(0, 0, W, 1120, 0.5); blend('multiply', '#1d3b4f', 0.65, 0, 0, W, 1120);
-        g.save(); g.globalCompositeOperation = 'screen'; const fg = g.createRadialGradient(W / 2, 1120, 60, W / 2, 1120, 760); fg.addColorStop(0, 'rgba(255,110,30,.75)'); fg.addColorStop(1, 'rgba(255,110,30,0)'); g.fillStyle = fg; g.fillRect(0, 300, W, 820);
-        for (let i = 0; i < 100; i++) { g.fillStyle = `rgba(255,${150 + rnd() * 80 | 0},60,${0.3 + rnd() * 0.6})`; g.beginPath(); g.arc(rnd() * W, 450 + rnd() * 640, 1 + rnd() * 3, 0, 7); g.fill(); } g.restore();
-        fade(880, 1121, 'rgba(5,9,12,0)', 'rgba(5,9,12,1)');
-        const T = [...title.replace(/\s+/g, '')], step = Math.min(150, 900 / Math.max(1, T.length)), z = Math.round(step * 1.3);
-        const gg = g.createLinearGradient(0, 100, 0, 100 + step * T.length); gg.addColorStop(0, '#fff1b8'); gg.addColorStop(1, '#c98a2a'); g.save(); g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 18; g.fillStyle = gg; g.font = TF(z); T.forEach((ch, i) => g.fillText(ch, W - 130, 60 + step + i * step)); g.restore();
-        const TG = [...(PT.line || tag).replace(/[“”]/g, '')].slice(0, 22); g.fillStyle = '#e8d9b0'; g.font = TF(40); TG.forEach((ch, i) => g.fillText(ch, 90, 130 + i * 36));
-        g.textAlign = 'left'; g.fillStyle = '#e3b448'; g.font = P('800', 34); g.fillText('주연 ' + n, 70, 1120); g.textAlign = 'center';
-        F({ y: 1166, align: 'left', x: 70, sub: '#a39a86', ink: '#e8d9b0', star: '#e3b448', ss: 32 });
+      sageuk() { // 사극: 한지 위 먹으로 번진 산, 붓 자국 가장자리 흑백 사진, 오른쪽 세로 먹 글씨 제목과 붉은 낙관
+        g.fillStyle = '#efe6d2'; g.fillRect(0, 0, W, PH); for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(120,95,60,${rnd() * 0.08})`; g.fillRect(rnd() * W, rnd() * PH, 1 + rnd() * 5, 1); }
+        [[200, 110, 'rgba(60,60,60,.22)', 0.3], [300, 140, 'rgba(30,30,30,.38)', 1.7]].forEach(([base, amp, c, ph]) => { const mg = g.createLinearGradient(0, base - amp, 0, base + 260); mg.addColorStop(0, c); mg.addColorStop(1, 'rgba(40,40,40,0)'); g.fillStyle = mg; g.beginPath(); g.moveTo(0, base + 260); for (let x = 0; x <= W; x += 16) g.lineTo(x, base - amp * Math.abs(Math.sin(x / 210 + ph)) - amp * 0.4 * Math.abs(Math.sin(x / 63 + ph * 3)) + rnd() * 6); g.lineTo(W, base + 260); g.closePath(); g.fill(); });
+        const X0 = 80, Y0 = 470, X1 = W - 270, Y1 = 940, edge = () => { let first = 1; const pt = (x, y) => { first ? g.moveTo(x, y) : g.lineTo(x, y); first = 0; }; for (let x = X0; x <= X1; x += 14) pt(x, Y0 + (rnd() - 0.5) * 26); for (let y = Y0; y <= Y1; y += 14) pt(X1 + (rnd() - 0.5) * 26, y); for (let x = X1; x >= X0; x -= 14) pt(x, Y1 + (rnd() - 0.5) * 30); for (let y = Y1; y >= Y0; y -= 14) pt(X0 + (rnd() - 0.5) * 26, y); g.closePath(); };
+        clipPh(edge, X0, Y0, X1 - X0, Y1 - Y0, 0.6); g.save(); g.beginPath(); edge(); g.clip(); blend('saturation', '#808080', 1, X0 - 20, Y0 - 20, X1 - X0 + 40, Y1 - Y0 + 40); blend('multiply', '#e6d9bd', 0.55, X0 - 20, Y0 - 20, X1 - X0 + 40, Y1 - Y0 + 40); g.restore();
+        for (let i = 0; i < 60; i++) { g.strokeStyle = `rgba(239,230,210,${0.5 + rnd() * 0.5})`; g.lineWidth = 2 + rnd() * 5; const s = rnd() < 0.5, x = s ? X0 + rnd() * 40 : X1 - rnd() * 40, y = Y0 + rnd() * (Y1 - Y0); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (s ? -1 : 1) * (20 + rnd() * 40), y + (rnd() - 0.5) * 10); g.stroke(); }
+        const T = [...title.replace(/\s+/g, '')], step = Math.min(140, 1000 / Math.max(1, T.length)), z = Math.round(step * 1.08); g.fillStyle = '#141210'; g.font = TF(z); T.forEach((ch, i) => g.fillText(ch, W - 140, 90 + step + i * step));
+        const sy = Math.min(1150, 120 + step * (T.length + 0.4)); g.fillStyle = '#b8321b'; rr(g, W - 190, sy, 100, 100, 8); g.fill(); g.fillStyle = '#efe6d2'; g.font = P('900', 36); const sl = [...n.replace(/\s+/g, '')].slice(0, 4); [sl.slice(0, 2).join(''), sl.slice(2, 4).join('')].filter(Boolean).forEach((s, i, a) => g.fillText(s, W - 140, sy + (a.length === 1 ? 64 : 44 + i * 40)));
+        g.textAlign = 'left'; g.fillStyle = '#2a2620'; g.font = TF(46); wrapLines(g, PT.line || tag, X1 - X0, 2).forEach((l, i) => g.fillText(l.replace(/[“”]/g, ''), X0, 140 + i * 58));
+        g.fillStyle = '#7a2a1a'; g.font = P('800', 32); g.fillText('주연 ' + n, X0, 1020);
+        F({ y: 1080, align: 'left', x: X0, w: W - 160, sub: '#6a6050', ink: '#2a2620', star: '#b8321b', ss: 34 });
       },
       magic() { // 마법: 뾰족한 아치 창 안 사진, 금빛 테두리와 금가루, 아래 둥글게 휜 제목
         const bg = g.createLinearGradient(0, 0, 0, PH); bg.addColorStop(0, '#0b0b22'); bg.addColorStop(1, '#1b1030'); g.fillStyle = bg; g.fillRect(0, 0, W, PH);
@@ -5182,26 +5202,30 @@ body.nlnoscroll { overflow: hidden; }
         g.fillStyle = '#c9b6e8'; g.font = P('700', 26); spaced('주연 ' + n, W / 2, 1110, 12);
         F({ y: 1160, sub: '#9b8fb5', ink: '#e8cf8a', star: '#e3b448', ss: 30 });
       },
-      fantasy() { // 대서사: 낡은 양피지, 가운데 둥근 금 고리 안 사진, 아래 넓게 벌린 제목
-        g.fillStyle = '#d8c29a'; g.fillRect(0, 0, W, PH); for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(110,80,40,${rnd() * 0.08})`; g.fillRect(rnd() * W, rnd() * PH, 3, 3); }
-        const bv = g.createRadialGradient(W / 2, PH / 2, 360, W / 2, PH / 2, 900); bv.addColorStop(0, 'rgba(60,35,10,0)'); bv.addColorStop(1, 'rgba(60,35,10,.8)'); g.fillStyle = bv; g.fillRect(0, 0, W, PH);
-        g.fillStyle = '#4a3418'; g.font = P('500', 26); wrapLines(g, tag, W - 220, 2).forEach((l, i) => spaced(l, W / 2, 110 + i * 40, 4));
-        clipPh(() => g.arc(W / 2, 540, 320, 0, 7), W / 2 - 320, 220, 640, 640, 0.6); g.save(); g.beginPath(); g.arc(W / 2, 540, 320, 0, 7); g.clip(); blend('multiply', '#8a6030', 0.45, 0, 220, W, 640); g.restore();
-        g.save(); g.shadowColor = 'rgba(255,190,70,1)'; g.shadowBlur = 40; const rg = g.createLinearGradient(220, 220, 860, 860); rg.addColorStop(0, '#fff1b8'); rg.addColorStop(0.5, '#c98a2a'); rg.addColorStop(1, '#f6d77a'); g.strokeStyle = rg; g.lineWidth = 26; g.beginPath(); g.arc(W / 2, 540, 336, 0, 7); g.stroke(); g.restore();
-        g.fillStyle = '#3a2410'; const z = ttl(TF, 110, W - 140, 6); spaced(title, W / 2, 1000, Math.max(6, Math.round(z / 6)));
-        g.fillStyle = '#7a5426'; g.font = P('600', 28); spaced('주연 ' + n, W / 2, 1052, 14);
-        F({ y: 1120, sub: '#5a4222', ink: '#3a2410', star: '#8a5a1a', ss: 32 });
+      fantasy() { // 대서사: 위에서 쏟아지는 빛줄기, 양옆 겹겹 산이 감싼 골짜기 속 사진, 장식선 사이 금빛 새김 제목
+        g.fillStyle = '#0d0f14'; g.fillRect(0, 0, W, PH);
+        box(0, 0, W, 960, 0.62); blend('saturation', '#808080', 0.5, 0, 0, W, 960); blend('multiply', '#7a5a34', 0.7, 0, 0, W, 960);
+        g.save(); g.globalCompositeOperation = 'screen'; for (let i = 0; i < 9; i++) { const x = W / 2 + (i - 4) * 120 + (rnd() - 0.5) * 40, gr = g.createLinearGradient(0, 0, 0, 900); gr.addColorStop(0, 'rgba(255,225,160,.42)'); gr.addColorStop(1, 'rgba(255,225,160,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(W / 2 - 16 + (i - 4) * 12, -10); g.lineTo(W / 2 + 16 + (i - 4) * 12, -10); g.lineTo(x + 50 + rnd() * 40, 900); g.lineTo(x - 50, 900); g.closePath(); g.fill(); } g.restore();
+        fade(0, 300, 'rgba(13,15,20,.92)', 'rgba(13,15,20,0)');
+        [['#3a342a', 830, 420], ['#22201a', 900, 360], ['#0d0f14', 950, 300]].forEach(([c, base, amp], k) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, PH); for (let x = 0; x <= W; x += 18) { const e = Math.pow(Math.abs(x - W / 2) / (W / 2), 1.6); g.lineTo(x, base - amp * e * (0.75 + 0.25 * Math.abs(Math.sin(x / 47 + k))) + rnd() * 8); } g.lineTo(W, PH); g.closePath(); g.fill(); });
+        g.fillStyle = '#e8cf8a'; g.font = P('500', 26); wrapLines(g, tag, W - 220, 2).forEach((l, i) => spaced(l, W / 2, 90 + i * 40, 4));
+        const orn = (y) => { const gl = g.createLinearGradient(140, 0, W - 140, 0); gl.addColorStop(0, 'rgba(227,180,72,0)'); gl.addColorStop(0.5, '#e3b448'); gl.addColorStop(1, 'rgba(227,180,72,0)'); g.fillStyle = gl; g.fillRect(140, y - 1, W - 280, 3); g.fillStyle = '#e3b448'; g.save(); g.translate(W / 2, y); g.rotate(Math.PI / 4); g.fillRect(-9, -9, 18, 18); g.restore(); };
+        orn(925); const z = ttl(TF, 116, W - 140, 6), mg = g.createLinearGradient(0, 1035 - z, 0, 1035); mg.addColorStop(0, '#fff3c4'); mg.addColorStop(0.5, '#e3b448'); mg.addColorStop(1, '#8a5a1a');
+        g.save(); g.shadowColor = 'rgba(255,190,70,.6)'; g.shadowBlur = 24; g.lineWidth = 5; g.strokeStyle = '#1a1208'; g.font = TF(z); const sp = Math.max(6, Math.round(z / 6)); g.fillStyle = mg; spaced(title, W / 2, 1035, sp); g.restore(); orn(1072);
+        g.fillStyle = '#c9b07a'; g.font = P('600', 28); spaced('주연 ' + n, W / 2, 1118, 14);
+        F({ y: 1168, sub: '#8a8070', ink: '#e8cf8a', star: '#e3b448', ss: 30 });
       },
-      hero() { // 히어로: 사진을 네 조각으로 나눠 색을 달리, 가운데 크롬 제목
-        g.fillStyle = '#05070d'; g.fillRect(0, 0, W, PH); const cx = 540, cy = 560;
-        const shards = [[[0, 0], [W, 0], [cx, cy]], [[W, 0], [W, 1050], [cx, cy]], [[W, 1050], [0, 1050], [cx, cy]], [[0, 1050], [0, 0], [cx, cy]]], tint = ['#2a6fd6', '#e5762a', '#c8202e', '#1aa39a'];
-        shards.forEach((s, i) => { const path = () => { g.moveTo(s[0][0], s[0][1]); g.lineTo(s[1][0], s[1][1]); g.lineTo(s[2][0], s[2][1]); g.closePath(); }; clipPh(path, -40 + i * 20, 0, W + 80, 1050, 0.55, [0.5, 0.75, 0.5, 0.25][i]); g.save(); g.beginPath(); path(); g.clip(); blend('multiply', tint[i], 0.45, 0, 0, W, 1050); g.restore(); g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); path(); g.stroke(); });
-        fade(860, 1051, 'rgba(5,7,13,0)', 'rgba(5,7,13,1)');
-        g.fillStyle = '#fff'; g.font = P('800', 28); wrapLines(g, tag, W - 160, 2).forEach((l, i) => { g.fillStyle = 'rgba(5,7,13,.7)'; const w = g.measureText(l).width + 40; g.fillRect(W / 2 - w / 2, 66 + i * 44, w, 40); g.fillStyle = '#fff'; g.fillText(l, W / 2, 96 + i * 44); });
-        const z = ttl(TF, 160, W - 100); const cg = g.createLinearGradient(0, cy + 60 - z, 0, cy + 60); cg.addColorStop(0, '#ffffff'); cg.addColorStop(0.45, '#a9bccf'); cg.addColorStop(0.5, '#3d4b5c'); cg.addColorStop(1, '#dfe8f0');
-        g.save(); g.shadowColor = 'rgba(60,150,255,.9)'; g.shadowBlur = 30; g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = '#0a1424'; g.strokeText(title, W / 2, cy + 60); g.restore(); g.fillStyle = cg; g.fillText(title, W / 2, cy + 60);
-        g.fillStyle = '#ffb35c'; g.font = P('800', 30); spaced('주연 ' + n, W / 2, 1100, 10);
-        F({ y: 1160, sub: '#93a3b8', ink: '#fff', star: '#ffb35c', ss: 32 });
+      hero() { // 히어로: 노랑·주황 폭발 배경과 망점, 굵은 검은 테두리로 기울인 만화 컷 사진, 아래 입체 제목
+        const cx = W / 2, cy = 560; g.fillStyle = '#ffd23f'; g.fillRect(0, 0, W, PH);
+        for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2, b = (i + 0.5) / 36 * Math.PI * 2; g.fillStyle = i % 2 ? '#ffb02e' : '#ff7a2e'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * 1500, cy + Math.sin(a) * 1500); g.lineTo(cx + Math.cos(b) * 1500, cy + Math.sin(b) * 1500); g.closePath(); g.fill(); }
+        g.fillStyle = 'rgba(200,32,46,.4)'; for (let y = 0; y < PH; y += 22) for (let x = (y / 22 % 2) * 11; x < W; x += 22) { const d = Math.hypot(x - cx, y - cy) / 120 - 3.4; if (d > 0.4) { g.beginPath(); g.arc(x, y, Math.min(9, d), 0, 7); g.fill(); } }
+        g.save(); g.translate(cx, cy + 20); g.rotate(-0.05); g.fillStyle = '#111'; g.fillRect(-452, -322, 904, 644); g.fillStyle = '#fff'; g.fillRect(-440, -310, 880, 620); box(-428, -298, 856, 596, 0.6); blend('soft-light', '#ffb02e', 0.3, -428, -298, 856, 596);
+        g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3; for (let i = 0; i < 26; i++) { const yy = -298 + rnd() * 596; g.beginPath(); g.moveTo(-428, yy); g.lineTo(-428 + 60 + rnd() * 140, yy); g.stroke(); } g.restore();
+        g.save(); g.translate(64, 64); g.rotate(-0.03); g.font = P('800', 30); const tl = wrapLines(g, tag, W - 260, 2), tw = Math.max(...tl.map((l) => g.measureText(l).width)) + 56, th = tl.length * 42 + 28; g.fillStyle = '#fff7d0'; g.fillRect(0, 0, tw, th); g.strokeStyle = '#111'; g.lineWidth = 6; g.strokeRect(0, 0, tw, th); g.fillStyle = '#111'; g.textAlign = 'left'; tl.forEach((l, i) => g.fillText(l, 28, 46 + i * 42)); g.restore(); g.textAlign = 'center';
+        g.fillStyle = '#111'; g.beginPath(); g.moveTo(0, 1110); g.lineTo(W, 1070); g.lineTo(W, PH); g.lineTo(0, PH); g.closePath(); g.fill();
+        const z = ttl(TF, 150, W - 120); g.save(); g.translate(W / 2, 1030); g.rotate(-0.04); for (let k = 16; k > 0; k--) { g.fillStyle = k > 12 ? '#111' : '#a3141f'; g.fillText(title, k, k); } g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = '#111'; g.strokeText(title, 0, 0); const cg = g.createLinearGradient(0, -z, 0, 0); cg.addColorStop(0, '#ffffff'); cg.addColorStop(1, '#ffe27a'); g.fillStyle = cg; g.fillText(title, 0, 0); g.restore();
+        g.fillStyle = '#ffd23f'; g.font = P('800', 30); spaced('주연 ' + n, W / 2, 1140, 10);
+        F({ y: 1180, sub: '#b8b8b8', ink: '#fff', star: '#ffd23f', ss: 30 });
       },
       alien() { // 우주 공포: 거의 검정, 가운데 세로 타원 틈으로만 보이는 초록빛 사진
         g.fillStyle = '#020403'; g.fillRect(0, 0, W, PH);
@@ -5225,15 +5249,17 @@ body.nlnoscroll { overflow: hidden; }
         fade(960, 1081, 'rgba(30,24,60,0)', 'rgba(30,24,60,1)'); g.fillStyle = '#1e183c'; g.fillRect(0, 1080, W, PH - 1080);
         F({ y: 1150, sub: '#a9a2c9', ink: '#fff', star: '#ffd29a', ss: 32 });
       },
-      lantern() { // 등불 애니: 줄에 매달린 등불, 붉은 둥근 창 안 사진
-        const bg = g.createLinearGradient(0, 0, 0, PH); bg.addColorStop(0, '#0e4450'); bg.addColorStop(1, '#05181d'); g.fillStyle = bg; g.fillRect(0, 0, W, PH);
-        g.strokeStyle = '#1a0c06'; g.lineWidth = 3; g.beginPath(); g.moveTo(-20, 150); g.quadraticCurveTo(W / 2, 300, W + 20, 150); g.stroke();
-        g.save(); g.shadowColor = 'rgba(255,120,60,1)'; g.shadowBlur = 30; for (let i = 0; i < 9; i++) { const t = (i + 0.5) / 9, x = -20 + t * (W + 40), y = (1 - t) * (1 - t) * 150 + 2 * (1 - t) * t * 300 + t * t * 150 + 40; g.fillStyle = '#ff5a32'; g.beginPath(); g.ellipse(x, y, 26, 36, 0, 0, 7); g.fill(); g.fillStyle = '#ffd08a'; g.beginPath(); g.ellipse(x, y, 10, 16, 0, 0, 7); g.fill(); g.fillStyle = '#2a0f08'; g.fillRect(x - 14, y - 42, 28, 6); g.fillRect(x - 14, y + 36, 28, 6); } g.restore();
-        g.fillStyle = '#ffe6c4'; g.font = P('600', 26); wrapLines(g, tag, W - 200, 2).forEach((l, i) => g.fillText(l, W / 2, 70 + i * 36));
-        g.fillStyle = '#8a1e12'; g.beginPath(); g.arc(W / 2, 640, 340, 0, 7); g.fill(); g.fillStyle = '#c8321e'; g.beginPath(); g.arc(W / 2, 640, 322, 0, 7); g.fill();
-        clipPh(() => g.arc(W / 2, 640, 296, 0, 7), W / 2 - 296, 344, 592, 592, 0.6); g.save(); g.beginPath(); g.arc(W / 2, 640, 296, 0, 7); g.clip(); blend('multiply', '#d0602a', 0.3, 0, 340, W, 600); blend('screen', '#ffb36b', 0.15, 0, 340, W, 600); g.restore();
-        g.save(); g.shadowColor = 'rgba(255,120,60,.9)'; g.shadowBlur = 26; g.fillStyle = '#fff6e8'; ttl(TF, 120); g.fillText(title, W / 2, 1066); g.restore();
-        g.fillStyle = '#ffb36b'; g.font = P('800', 28); spaced('주연 ' + n, W / 2, 1112, 10);
+      lantern() { // 등불 애니: 밤 물가에 떠오르는 등불, 붉은 나무 창틀 속 가로 사진과 물에 일렁이는 그림자
+        const bg = g.createLinearGradient(0, 0, 0, PH); bg.addColorStop(0, '#061820'); bg.addColorStop(0.6, '#0f3a44'); bg.addColorStop(1, '#03121a'); g.fillStyle = bg; g.fillRect(0, 0, W, PH);
+        g.save(); g.globalCompositeOperation = 'screen'; for (let i = 0; i < 30; i++) { const x = rnd() * W, y = 40 + rnd() * 470, s = 6 + rnd() * 20, lg = g.createRadialGradient(x, y, 0, x, y, s * 3.2); lg.addColorStop(0, 'rgba(255,170,80,.85)'); lg.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = lg; g.fillRect(x - s * 4, y - s * 4, s * 8, s * 8); g.fillStyle = 'rgba(255,214,150,.95)'; rr(g, x - s * 0.5, y - s * 0.7, s, s * 1.4, s * 0.3); g.fill(); } g.restore();
+        const { L, z } = lines2(title, TF, W - 140, 130); g.save(); g.shadowColor = 'rgba(255,140,60,1)'; g.shadowBlur = 30; g.fillStyle = '#fff3e0'; L.forEach((l, i) => g.fillText(l, W / 2, 150 + z + i * z * 1.05)); g.restore();
+        const ty = 150 + z + (L.length - 1) * z * 1.05; g.fillStyle = '#ffd3a8'; g.font = P('600', 27); wrapLines(g, tag, W - 200, 2).forEach((l, i) => g.fillText(l, W / 2, ty + 60 + i * 38));
+        const fy = Math.max(560, ty + 150), fh = 330; g.fillStyle = '#5a140c'; rr(g, 56, fy - 26, W - 112, fh + 52, 30); g.fill(); g.fillStyle = '#c8321e'; rr(g, 70, fy - 12, W - 140, fh + 24, 24); g.fill();
+        clipPh(() => rr(g, 90, fy, W - 180, fh, 16), 90, fy, W - 180, fh, 0.6); g.save(); rr(g, 90, fy, W - 180, fh, 16); g.clip(); blend('multiply', '#d0602a', 0.25, 0, fy, W, fh); g.restore();
+        const ry = fy + fh + 36, rh = Math.min(200, 1100 - ry);
+        if (img && rh > 40) { const tc = document.createElement('canvas'), tw = W - 180; tc.width = tw; tc.height = fh; const t2 = tc.getContext('2d'), sc = Math.max(tw / img.width, fh / img.height); t2.drawImage(img, (tw - img.width * sc) / 2, (fh - img.height * sc) * 0.6, img.width * sc, img.height * sc);
+          for (let y = 0; y < rh; y += 3) { g.globalAlpha = 0.4 * (1 - y / rh); g.drawImage(tc, 0, fh - 1 - y * fh / rh / 1.4, tw, 3, 90 + Math.sin(y / 9) * 8, ry + y, tw, 3); } g.globalAlpha = 1; blend('multiply', '#0f3a44', 0.5, 0, ry, W, rh); }
+        g.fillStyle = '#ffb36b'; g.font = P('800', 28); spaced('주연 ' + n, W / 2, 1110, 10);
         F({ y: 1160, sub: '#8fb3b8', ink: '#ffe6c4', star: '#ff8a5c', ss: 30 });
       }
     };
