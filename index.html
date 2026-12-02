@@ -5316,7 +5316,7 @@ body.nlnoscroll { overflow: hidden; }
     const dk = 'carro_rv_' + new Date().toISOString().slice(0, 10), cnt = +(LS.get(dk) || 0);
     if (!STATS_URL || rvMine()[r.id] || cnt >= 3 || CFG.review === false) return;
     const g = PT.good.join(','), b = PT.bad.join(','), m = PT.line.length >= 10 ? PT.line : '';
-    const body = JSON.stringify({ t: 'review', id: r.id, name: r.name, star: PT.s, own: PT.own, good: g, bad: b, msg: m, ig: '', v: VID, src: 'poster' });
+    const body = JSON.stringify({ t: 'review', id: r.id, name: r.name, star: PT.s, own: PT.own, good: g, bad: b, msg: m, ig: PT.shareP ? 'Y' : '', v: VID, src: 'poster' });
     fetch(STATS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body }).then(() => { LS.set(dk, String(cnt + 1)); const my = rvMine(); my[r.id] = { s: PT.s, m, o: PT.own, g, b, t: Date.now() }; LS.set('carro_myrv', JSON.stringify(my)); }).catch(() => {});
   }
   function renderPoster(box) {
@@ -5362,8 +5362,8 @@ body.nlnoscroll { overflow: hidden; }
     function titles() { tw.textContent = ''; const L = ptTitles(r); if (!PT.title) PT.title = L[0]; L.forEach((t) => { const b = tw.appendChild(btnEl('chip sm', t, () => { PT.title = t; PT.mine = false; ti.value = ''; [...tw.children].forEach((x) => x.setAttribute('aria-pressed', x === b)); redraw(); })); b.setAttribute('aria-pressed', PT.title === t); }); }
     field('주연 (차 이름)', `${r.md || shortName(r.name)} · 애칭도 좋아요 (예: 우리 흰둥이)`, 10, () => PT.cast, (t) => { PT.cast = t; if (!PT.mine) { PT.title = ''; titles(); } });
     field('감독 (내 이름)', '닉네임도 좋아요 · 비우면 "오너"', 10, () => PT.dir, (t) => { PT.dir = t; }, '포스터 크레딧에만 들어가고 서버로 보내지 않아요');
-    field('한 줄 카피', '예) 연비 빼면 다 좋은 차, 출퇴근엔 이만한 게 없어요', 40, () => PT.line, (t) => { PT.line = t; });
-    const s1 = sec('내 별점'); const sw = s1.appendChild(el('div', 'ptstars'));
+    field('자동차 한줄평', '예) 연비 빼면 다 좋은 차, 출퇴근엔 이만한 게 없어요', 40, () => PT.line, (t) => { PT.line = t; });
+    const s1 = sec('자동차 별점', '이 차, 몇 점 주실래요?'); const sw = s1.appendChild(el('div', 'ptstars'));
     for (let i = 1; i <= 5; i++) { const b = sw.appendChild(btnEl('ptstar' + (i <= PT.s ? ' on' : ''), '★', () => { PT.s = i; [...sw.children].forEach((x, j) => x.classList.toggle('on', j < i)); titles(); redraw(); })); b.setAttribute('aria-label', i + '점'); }
     // 제목 추천·한줄평용 (접어 둠)
     const more = c.appendChild(el('details', 'ptmore')); more.appendChild(el('summary', null, '좋은 점 고르고 제목 추천받기 (선택)')); const mb = more.appendChild(el('div', 'ptsec'));
@@ -5379,7 +5379,7 @@ body.nlnoscroll { overflow: hidden; }
     agree('이 포스터를 카스쿼드 인스타·앱에 소개해도 좋아요', '저장할 때 포스터 이미지 1장만 보내요 · 내리고 싶으면 인스타 DM으로 말해 주세요', () => PT.shareP, (v) => { PT.shareP = v; });
     const [phA, phK] = agree('내가 올린 차 사진을 카스쿼드 차 사진으로 써도 좋아요', '직접 찍은 사진만 · 가린 번호판 그대로 보내요 · 사진 아래 닉네임이 출처로 들어가요', () => PT.shareU, (v) => { PT.shareU = v; });
     const share = () => { phA.hidden = !(PT.ph === 'up' && PT.up); if (phA.hidden) { PT.shareU = false; phK.checked = false; } };
-    const [, ck] = agree(rvMine()[r.id] ? '이 차엔 이미 한줄평을 남겼어요' : '이 별점·한 줄을 카스쿼드 한줄평으로도 올릴게요', '실제로 타 본 차만 · 운영자 확인 후 올라가요', () => PT.send, (v) => { PT.send = v; }); if (rvMine()[r.id]) ck.disabled = true;
+    const [, ck] = agree(rvMine()[r.id] ? '이 차엔 이미 한줄평을 남겼어요' : '이 별점·한줄평을 카스쿼드 차 한줄평으로도 올릴게요', '실제로 타 본 차만 · 얼마나 탔는지 골라야 해요 · 운영자 확인 후 올라가요', () => PT.send, (v) => { PT.send = v; if (v && !PT.own) { more.open = true; st.textContent = '위 칸에서 얼마나 탔는지 골라 주세요.'; } }); if (rvMine()[r.id]) ck.disabled = true;
     share();
     const st = c.appendChild(el('p', 'csq-status')); st.setAttribute('role', 'status');
     const ft = c.appendChild(el('div', 'ptbtns'));
@@ -9218,7 +9218,7 @@ body.nlnoscroll { overflow: hidden; }
   const f = $('#foot');
   f.appendChild(el('p', null, '감가 예측: 엔카 등록 매물 연식별 시세 + 헤이딜러 판매 차량(약 2,900대) 연차별 시세(2026.11). 리콜: 한국교통안전공단(공공데이터포털). 자료 출처 — 소음: 오토뷰 로드테스트·시승기(80km/h 실측), Car Confections(55mph)·Car and Driver(70mph)를 오토뷰 기준으로 환산. 제로백·제동거리: 오토뷰 실측(없으면 제로백은 제조사 발표). 제원·가격·연비: 제조사 가격표·제원, 카눈, 카동, 겟차, 카이즈유(2026.10). 안전: KNCAP·Euro NCAP·IIHS. 중고 시세: 엔카(2026.11.23, 259대 갱신·나머지는 이전 수집). 사진: 위키미디어 공용(각 사진에 촬영자·라이선스 표기).'));
   f.appendChild(el('p', 'madeby', 'made by ktc'));
-  { const fp = f.appendChild(el('p')); fp.appendChild(document.createTextNode('글꼴: 여기어때 잘난체(㈜지씨컴퍼니 제공, ')); const fa = fp.appendChild(el('a', null, '라이선스')); fa.href = 'fonts/JALNAN-LICENSE.txt'; fp.appendChild(document.createTextNode(') · 프리텐다드(OFL) · Barlow Condensed(OFL)')); }
+  { const fp = f.appendChild(el('p')); fp.appendChild(document.createTextNode('글꼴: 여기어때 잘난체(㈜지씨컴퍼니 제공, ')); const fa = fp.appendChild(el('a', null, '라이선스')); fa.href = 'fonts/JALNAN-LICENSE.txt'; fp.appendChild(document.createTextNode(') · 프리텐다드(OFL) · Barlow Condensed(OFL) · 포스터 글꼴: 도현·베이글팻원·송명·흑백사진·검은고딕·나눔명조·나눔펜·푸어스토리·하이멜로디·주아·나눔붓·구기·고운바탕·함렛·오르빗·디필레이아·연성(모두 OFL, Google Fonts)')); }
   { const fp = f.appendChild(el('p')); fp.appendChild(document.createTextNode('틀린 정보를 발견하셨나요? ')); const fa = fp.appendChild(el('button', 'linkbtn', '🛠 오류 · 의견 보내기')); fa.type = 'button'; fa.addEventListener('click', () => openReport(null)); }
   { const d = f.appendChild(el('details', 'legal')); d.appendChild(el('summary', null, '이용 안내 · 면책 · 개인정보'));
     ['카스쿼드는 개인이 운영하는 자동차 비교 사이트로, 자동차 제조사·판매사·데이터 제공처와 관계가 없습니다.',
