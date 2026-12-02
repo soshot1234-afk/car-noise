@@ -5353,6 +5353,22 @@ body.nlnoscroll { overflow: hidden; }
       await fetch(STATS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) }); LS.set(dk, String(cnt + 1));
     } catch (e) {}
   }
+  async function ptKakao(r) {
+    const url = duoUrl('tab=play&g=pt'), n = PT.cast || r.md || shortName(r.name);
+    const title = `[카스쿼드] 영화 〈${PT.title}〉`, desc = `주연 ${n} · ★${PT.s}${PT.line ? ` "${PT.line}"` : ''}`;
+    const blob = await makePoster(r, false).then((cv) => new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.86)));
+    const file = new File([blob], `carsquad_poster_${r.id}.jpg`, { type: 'image/jpeg' });
+    const K = await kakaoReady();
+    if (K && K.Share && K.Share.uploadImage) {
+      try {
+        const up = await K.Share.uploadImage({ file: [file] }); const img = up && up.infos && up.infos.original && up.infos.original.url;
+        if (img) { K.Share.sendDefault({ objectType: 'feed', content: { title, description: desc, imageUrl: img, imageWidth: 1080, imageHeight: 1350, link: { mobileWebUrl: url, webUrl: url } }, buttons: [{ title: '나도 만들어 보기', link: { mobileWebUrl: url, webUrl: url } }] }); return; }
+      } catch (e) {}
+    }
+    // 카카오가 안 되면: 휴대폰 공유창으로 그림 + 링크
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: `${title}\n나도 내 차 포스터 만들어 보기 → ${url}` }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    saveBlob(() => Promise.resolve(blob), file.name);
+  }
   function ptSendReview(r) {
     const dk = 'carro_rv_' + new Date().toISOString().slice(0, 10), cnt = +(LS.get(dk) || 0);
     if (!STATS_URL || rvMine()[r.id] || cnt >= 3 || CFG.review === false) return;
@@ -5411,16 +5427,16 @@ body.nlnoscroll { overflow: hidden; }
     // 1 포스터 모양
     const stySec = sec('포스터 스타일', '19가지 · 누르면 바로 바뀌어요'); chips(stySec, PT_STY, (k) => PT.style === k, (k) => { PT.style = k; if (!PT.mine) PT.title = ''; titles(); redraw(); });
     // 2 사진
-    const s6 = sec('사진', '내 사진은 이 폰 안에서만 쓰이고 어디에도 올라가지 않아요');
+    const s6 = sec('사진', '내 사진은 카스쿼드에 올라가지 않아요 · 카톡으로 보낼 땐 완성된 포스터 그림만 카카오로 가요');
     const fi = el('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true; s6.appendChild(fi);
-    const pw = chips(s6, r.free ? [['up', PT.up ? '다른 사진 올리기' : '내 차 사진 올리기']] : [['app', '카스쿼드 사진 쓰기'], ['up', '내 차 사진 올리기']], (k) => PT.ph === k, (k) => { if (k === 'up') { fi.click(); return; } PT.ph = k; bdraw(); share(); redraw(); });
+    const pw = chips(s6, r.free ? [['up', PT.up ? '다른 사진 올리기' : '내 차 사진 올리기']] : [['app', '카스쿼드 사진 쓰기'], ['up', '내 차 사진 올리기']], (k) => PT.ph === k, (k) => { if (k === 'up') { fi.click(); return; } PT.ph = k; bdraw(); redraw(); });
     const bw = s6.appendChild(el('div', 'ptblur')); const bh = bw.appendChild(el('div', 'ptbhd')); bh.appendChild(el('b', null, '번호판·얼굴 가리기')); bh.appendChild(el('span', 'ptbtag', '꼭 해 주세요')); bw.appendChild(el('p', 'ptbtip', '번호판·사람 얼굴이 보이면 아래 사진에서 그 자리를 눌러 주세요. 칸이 작아서 여러 번 눌러 빈틈없이 덮으면 돼요.'));
     const bsz = [['n', '작게', 0.06, 2], ['w', '보통', 0.1, 2], ['f', '얼굴', 0.07, 0.85]]; if (!PT.bk) PT.bk = 'n'; const bk = chips(bw, bsz.map(([k, t]) => [k, t]), (k) => PT.bk === k, (k) => { PT.bk = k; });
     const bimg = bw.appendChild(el('img')); bimg.alt = '번호판 가리기'; const bcnt = bw.appendChild(el('p', 'pthint'));
     const brow = bw.appendChild(el('div', 'ptchips')); const ubt = brow.appendChild(btnEl('chip sm', '방금 가린 것 되돌리기', () => { PT.blur.pop(); ubt.hidden = !PT.blur.length; bdraw(); redraw(); })); ubt.hidden = !PT.blur.length; brow.appendChild(btnEl('chip sm', '다른 사진으로', () => fi.click()));
     const bdraw = () => { bw.hidden = !(PT.ph === 'up' && PT.up); if (bw.hidden) return; bimg.src = ptMosaic(PT.up).toDataURL('image/jpeg', 0.8); bcnt.textContent = PT.blur.length ? `가린 곳 ${PT.blur.length}개 · 더 가릴 곳이 있으면 계속 눌러요` : '아직 가린 곳이 없어요 · 사진을 눌러 가려 주세요'; bcnt.classList.toggle('warn', !PT.blur.length); };
     bimg.addEventListener('click', (e) => { const b = bimg.getBoundingClientRect(); const z = bsz.find((q) => q[0] === PT.bk) || bsz[0]; PT.blur.push({ x: (e.clientX - b.left) / b.width * PT.up.width, y: (e.clientY - b.top) / b.height * PT.up.height, s: z[2], r: z[3] }); PT.ok = false; ubt.hidden = false; bdraw(); redraw(); });
-    fi.addEventListener('change', () => { const f = fi.files && fi.files[0]; if (!f) return; const u = URL.createObjectURL(f); const im2 = new Image(); im2.onload = () => { const k = Math.min(1, 1600 / Math.max(im2.width, im2.height)); const cc = document.createElement('canvas'); cc.width = Math.round(im2.width * k); cc.height = Math.round(im2.height * k); cc.getContext('2d').drawImage(im2, 0, 0, cc.width, cc.height); URL.revokeObjectURL(u); PT.up = cc; PT.blur = []; PT.ok = false; PT.ph = 'up'; [...pw.children].forEach((x, j) => x.setAttribute('aria-pressed', j === 1)); bdraw(); share(); redraw(); setTimeout(() => bw.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); }; im2.src = u; fi.value = ''; });
+    fi.addEventListener('change', () => { const f = fi.files && fi.files[0]; if (!f) return; const u = URL.createObjectURL(f); const im2 = new Image(); im2.onload = () => { const k = Math.min(1, 1600 / Math.max(im2.width, im2.height)); const cc = document.createElement('canvas'); cc.width = Math.round(im2.width * k); cc.height = Math.round(im2.height * k); cc.getContext('2d').drawImage(im2, 0, 0, cc.width, cc.height); URL.revokeObjectURL(u); PT.up = cc; PT.blur = []; PT.ok = false; PT.ph = 'up'; [...pw.children].forEach((x, j) => x.setAttribute('aria-pressed', j === 1)); bdraw(); redraw(); setTimeout(() => bw.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); }; im2.src = u; fi.value = ''; });
     // 3 포스터 글씨: 직접 입력
     const s3 = sec('포스터 글씨', '비워 두면 자동으로 채워요');
     const field = (lab, ph, max, get, set, tip) => { const w = s3.appendChild(el('label', 'ptfield')); w.appendChild(el('span', null, lab)); const i = w.appendChild(el('input', 'ptin')); i.maxLength = max; i.placeholder = ph; i.value = get(); const warn = s3.appendChild(el('p', 'ptwarn')); if (tip) w.appendChild(el('small', null, tip)); i.addEventListener('input', () => { const t = i.value.trim().replace(/\s+/g, ' '); const bad = t ? rvCheck(t) : ''; warn.textContent = bad; set(bad ? '' : t); redraw(); }); return i; };
@@ -5444,9 +5460,7 @@ body.nlnoscroll { overflow: hidden; }
     const s4 = sec('저장하기', '동의는 모두 선택이에요 · 안 해도 저장돼요');
     const agree = (txt, sub, get, set) => { const a = s4.appendChild(el('label', 'csq-agree ptagree')); const k = a.appendChild(el('input')); k.type = 'checkbox'; k.checked = get(); k.addEventListener('change', () => set(k.checked)); const sp = a.appendChild(el('span', null, txt)); if (sub) sp.appendChild(el('small', null, sub)); return [a, k]; };
     agree('이 포스터를 카스쿼드 인스타·앱에 소개해도 좋아요', '저장할 때 포스터 이미지 1장만 보내요 · 내리고 싶으면 인스타 DM으로 말해 주세요', () => PT.shareP, (v) => { PT.shareP = v; });
-    let share = () => {};
     const [ag2, ck] = agree(rvMine()[r.id] ? '이 차엔 이미 한줄평을 남겼어요' : '이 차에 대한 한줄평으로도 남길게요 (별점·한줄평이 카스쿼드 차 정보에 올라가요)', '실제로 타 본 차만 · 얼마나 탔는지 골라야 해요 · 운영자 확인 후 올라가요', () => PT.send, (v) => { PT.send = v; if (v && !PT.own) st.textContent = '저장을 누르면 얼마나 탔는지 고르는 칸으로 안내해 드려요.'; }); if (rvMine()[r.id]) ck.disabled = true; if (r.free) { ag2.hidden = true; ck.disabled = true; }
-    share();
     const st = c.appendChild(el('p', 'csq-status')); st.setAttribute('role', 'status');
     const gate = c.appendChild(el('div', 'ptgate')); gate.hidden = true; gate.appendChild(el('b', null, '번호판·얼굴, 가리셨나요?')); gate.appendChild(el('p', null, '올린 사진에서 아직 가린 곳이 없어요. 번호판이나 사람 얼굴이 보이면 꼭 가려 주세요. 인스타·카톡에 올리면 누구나 볼 수 있어요.')); const gb = gate.appendChild(el('div', 'ptchips'));
     gb.appendChild(btnEl('chip gold sm', '가리러 가기', () => { gate.hidden = true; goStep(0); setTimeout(() => bw.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); })); gb.appendChild(btnEl('chip sm', '가릴 게 없어요, 저장할게요', () => { PT.ok = true; gate.hidden = true; st.textContent = '이제 저장 버튼을 다시 눌러 주세요.'; }));
@@ -5455,10 +5469,15 @@ body.nlnoscroll { overflow: hidden; }
     const b1 = ft.appendChild(btnEl('chip gold big', '포스터 저장 · 공유', () => go(false)(b1)));
     const b2 = ft.appendChild(btnEl('chip big', '스토리용으로 저장', () => go(true)(b2)));
     // 카톡: 카스쿼드 사진이면 링크(친구 화면에서 같은 포스터), 내 사진이면 포스터 이미지를 공유창으로(카톡 고르기)
-    const kb = ft.appendChild(kkBtn('카톡으로 포스터 보내기', (sp) => { if (PT.ph === 'up' || r.free) return go(false)(kb); if (!PT.s) { ptNeedStar(); return; } kakaoShare('tab=play&g=pt&pv=' + ptEnc(), `[카스쿼드] 영화 〈${PT.title}〉`, `주연 ${PT.cast || r.md || shortName(r.name)} · ★${PT.s}${PT.line ? ` "${PT.line}"` : ''}`, '포스터 보기', sp); }, true));
-    const kn = ft.appendChild(el('p', 'note'));
-    share = () => { kn.textContent = PT.ph === 'up' || r.free ? '내 사진 포스터는 이미지로 보내요. 공유창이 뜨면 카카오톡을 고르세요.' : '카톡엔 링크로 가요. 친구가 누르면 같은 포스터를 보고 바로 만들어 볼 수 있어요.'; };
-    share();
+    // 카톡: 포스터 그림을 카카오에 올려 메시지에 크게 띄우고, 밑에 '나도 만들어 보기' 버튼 (안 되면 공유창으로 그림+링크)
+    const kb = ft.appendChild(kkBtn('카톡으로 포스터 보내기', async (sp) => {
+      if (r.free && !PT.up) { goStep(0); bcnt.textContent = '내 차 사진을 먼저 올려 주세요.'; return; }
+      if (!PT.s) { ptNeedStar(); return; }
+      if (PT.ph === 'up' && PT.up && !PT.blur.length && !PT.ok) { gate.hidden = false; gate.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      gate.hidden = true; const t0 = sp.textContent; sp.textContent = '포스터 준비 중…';
+      try { await ptKakao(r); } finally { sp.textContent = t0; }
+    }, true));
+    const kn = ft.appendChild(el('p', 'note', '카톡엔 포스터 그림이 크게 뜨고, 밑에 "나도 만들어 보기" 버튼이 붙어요.'));
     // 단계별 화면: 위에 포스터·스타일 고정, 아래는 한 단계씩 (이전·다음, 폰 뒤로가기 = 이전 단계)
     const top = el('div', 'pttop'); c.insertBefore(top, pv); top.appendChild(pv); top.appendChild(stySec); stySec.classList.add('ptsty');
     const K = [...s3.children]; // [제목줄, 제목칸, 경고, 추천, 주연칸, 경고, 감독칸, 경고, 한줄평칸, 경고]
