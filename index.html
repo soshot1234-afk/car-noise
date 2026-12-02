@@ -2672,6 +2672,47 @@ body.nlnoscroll { overflow: hidden; }
   const filtered = (all) => CARS.filter((r) => (all || state.legend || !r.legend) && (all || state.exo || !r.ex) && (!state.missing || !hasPhoto(r)) && inBand(r) && (!state.pt || r.powertrain === state.pt) && (!state.org || r.origin === state.org) && (!state.brand || r.brand === state.brand) && (!state.body || r.body === state.body));
   const match = (r, q) => smartMatch(r, q);
 
+  // 포지션 OVR (12/2): 차마다 가장 잘 맞는 포지션(스피드·쇼퍼·패밀리·알뜰·일꾼) 공식으로 OVR — 기본 가중치일 때만. 가중치를 바꾸면 예전 방식 그대로
+  const POS = { 스피드: { accel: 4, power: 3, torque: 1, brake: 3, agile: 3, tconv: 1 }, 쇼퍼: { quiet: 5, room: 2, seats: 3, tconv: 2, tadas: 2, tinfo: 1, class: 5 },
+    패밀리: { seats: 4, room: 3, cargo: 3, safety: 3, tadas: 2, size: 1, quiet: 1, eff: 1 }, 알뜰: { eff: 3, upkeep: 3, resale: 2, pricev: 2, durab: 1, safety: 1 },
+    일꾼: { cargo: 3, torque: 3, size: 2, power: 2, durab: 1, seats: 1 } };
+  const POS_TG = { 스피드: 98, 쇼퍼: 98, 패밀리: 90, 알뜰: 84, 일꾼: 85 };
+  const isDefaultW = () => ATTR.every((a) => (state.w[a.k] || 0) === (DEFAULT_W[a.k] || 0));
+  function posOvr() {
+    const cur = (r) => /^(de|dom|oth)\d/.test(r.id); // 현행 차로 기준선
+    const D = new Map();
+    CARS.forEach((r) => { const s = {}, e = {}; ATTR.forEach((a) => { const v = gv(a.k, r['s_' + a.k]); s[a.k] = isNaN(v) ? null : v; if (isEst(r, a.k)) { const c = ((r._e && r._e[ESTF[a.k]]) || {}).c; e[a.k] = c === '낮음' ? 0.5 : 0.7; } }); D.set(r, { s, e }); });
+    const pool = CARS.filter((r) => cur(r) && !isNaN(r._ovr));
+    const med = {};
+    pool.forEach((r) => { ATTR.forEach((a) => { const v = D.get(r).s[a.k]; if (v == null) return; ((med[r.body + '|' + a.k] = med[r.body + '|' + a.k] || [])).push(v); }); });
+    Object.keys(med).forEach((k) => { const v = med[k].sort((x, y) => x - y); med[k] = v[Math.floor(v.length / 2)]; });
+    // 렉스턴 내구성 빈 칸 → 같은 2.2 디젤·프레임 무쏘 2.2 값 (추정)
+    const rx = CARS.find((r) => r.id === 'dom89'), ms = CARS.find((r) => r.id === 'dom91');
+    if (rx && ms && D.get(rx).s.durab == null && D.get(ms).s.durab != null) { D.get(rx).s.durab = D.get(ms).s.durab; D.get(rx).e.durab = 0.7; }
+    CARS.forEach((r) => { const { s, e } = D.get(r);
+      Object.keys(s).forEach((k) => { const m = med[r.body + '|' + k]; if (m == null) return; const v = s[k];
+        if (v == null) { s[k] = m; e[k] = 0.5; return; }
+        const c = e[k] || 1; if (c < 1 && v < m) { const w = Math.max(2 * c - 1, 0); s[k] = v * w + m * (1 - w); } }); // 추정이 차체 중간값보다 낮으면 벌점 대부분 빼 줌
+      if (r.body === '픽업') { s.cargo = Math.max(s.cargo || 0, 16); e.cargo = 0.7; } }); // 픽업 적재함 = 짐 공간 (추정)
+    const sc = (s, k) => { if (k !== 'class') return s[k]; const p = [s.pricev != null ? 21 - s.pricev : null, s.tconv, s.quiet, s.size].filter((x) => x != null); return p.length ? p.reduce((a, b) => a + b, 0) / p.length : null; };
+    const wavg = (r, W) => { const { s, e } = D.get(r); let t = 0, w = 0, n = 0; Object.keys(W).forEach((k) => { const v = sc(s, k); if (v == null) return; if (k === 'safety' && e.safety) return; const wt = W[k] * (k === 'class' ? 1 : (e[k] || 1)); t += v * wt; w += wt; n++; }); return n >= 3 ? t / w * 5 : null; };
+    const raw = new Map(); CARS.forEach((r) => { const o = {}; Object.keys(POS).forEach((k) => { o[k] = wavg(r, POS[k]); }); raw.set(r, o); });
+    const cal = {};
+    Object.keys(POS).forEach((k) => { const v = pool.map((r) => raw.get(r)[k]).filter((x) => x != null).sort((a, b) => a - b); if (!v.length) { cal[k] = 0; return; } cal[k] = POS_TG[k] - (k === '일꾼' ? v[v.length - 1] : v[Math.floor(v.length * 0.98)]); });
+    CARS.forEach((r) => {
+      const ro = {}; Object.keys(POS).forEach((k) => { let x = raw.get(r)[k]; if (x == null) return;
+        if (k === '일꾼' && r.body !== '픽업' && r.body !== 'SUV') return;
+        if (r.body === '픽업' && (k === '쇼퍼' || k === '스피드' || (k === '패밀리' && (num(r.seats) || 0) < 5))) return;
+        if (r.body === '픽업' && k === '패밀리') x -= 10; // 짐칸 열린 픽업은 승차감·정숙 손해
+        ro[k] = x + cal[k]; });
+      const v = Object.entries(ro).sort((a, b) => b[1] - a[1]);
+      r._roles = ro; r._pos = v.length ? v[0][0] : '';
+      if (!v.length || isNaN(r._ovr)) return;
+      let x = v.length > 1 ? 0.9 * v[0][1] + 0.1 * v.slice(1).reduce((a, b) => a + b[1], 0) / (v.length - 1) : v[0][1];
+      x = 95 - (95 - x) * 1.3; if (x > 90) x = 90 + (x - 90) * 0.6;
+      r._ovr = Math.max(1, Math.round(Math.min(x, 97)));
+    });
+  }
   function ovrAll() {
     // 가성비: 선수정보를 뺀 순수 능력치가 같은 가격대 평균보다 얼마나 높은지 → 1~20점
     const core = (r) => { let s = 0, w = 0; ATTR.forEach((a) => { if (a.col === '선수정보') return; const v = gv(a.k, r['s_' + a.k]); let wt = state.w[a.k] || 0; if (isNaN(v) || !wt) return; if (isEst(r, a.k)) wt *= ((r._e[ESTF[a.k]] || {}).c === '낮음' ? 0.5 : 0.7); s += v * wt; w += wt; }); return w ? s / w : NaN; };
@@ -2695,6 +2736,8 @@ body.nlnoscroll { overflow: hidden; }
       r._n = n; r._cover = cover;
       r._ovr = n >= 3 && cover >= 0.4 ? Math.round((s / w) * 5 * (0.85 + 0.15 * Math.min(1, cover / 0.6))) : NaN; // 자료가 60% 이상 있으면 감점 없음 (이전 세대처럼 소음·안전 자료가 없는 차가 과하게 손해 보지 않게)
     });
+    CARS.forEach((r) => { r._roles = null; r._pos = ''; });
+    if (isDefaultW()) posOvr();
     const ranked = CARS.filter((r) => !isNaN(r._ovr) && !r.ex && (state.legend || !r.legend)).sort((a, b) => b._ovr - a._ovr);
     CARS.forEach((r) => { r._rank = NaN; });
     ranked.forEach((r, i) => { r._rank = i + 1; });
@@ -3024,7 +3067,7 @@ body.nlnoscroll { overflow: hidden; }
     if (!blank(r.used_price)) val.appendChild(el('div', 'small', `이적료(중고) ${fmt(r.used_price)}만 원 · ${r.used_years}`));
     const ab = L.appendChild(el('div', 'ability'));
     const c1 = ab.appendChild(el('div')); c1.appendChild(el('span', 'lbl', '현재 능력')); c1.appendChild(el('span', 'stars', stars(r._ovr)));
-    const c2 = ab.appendChild(el('div', 'ovrbox')); c2.appendChild(el('b', null, isNaN(r._ovr) ? '—' : String(r._ovr))); c2.appendChild(el('span', 'lbl', isNaN(r._rank) ? 'OVR' : `OVR · ${r._rank}위`));
+    const c2 = ab.appendChild(el('div', 'ovrbox')); c2.appendChild(el('b', null, isNaN(r._ovr) ? '—' : String(r._ovr))); c2.appendChild(el('span', 'lbl', isNaN(r._rank) ? 'OVR' : `OVR · ${r._rank}위`)); if (r._pos) { const pr = CARS.filter((x) => x._pos === r._pos && !isNaN(x._rank)).sort((a, b) => b._ovr - a._ovr).indexOf(r); c2.appendChild(el('span', 'lbl', r._pos + ' 포지션' + (pr >= 0 ? ` ${pr + 1}위` : ''))); }
     const bio = L.appendChild(el('div', 'bio'));
     [['국적', r.brand + (FLAG[r.brand] ? ' · ' + FLAG[r.brand] : '')], ['키(전고)', blank(r.hei) ? '–' : fmt(r.hei) + 'mm'], ['몸무게', blank(r.weight) ? '–' : fmt(r.weight) + 'kg'],
       ['주발(구동)', r.drive || '–'], ['배기량', blank(r.cc) ? '–' : (r.cc === 0 ? '전기' : fmt(r.cc) + 'cc')], ['자동차세', blank(r.tax) ? '–' : fmt(Math.round(r.tax / 1000) * 1000) + '원/년']]
@@ -6611,6 +6654,7 @@ body.nlnoscroll { overflow: hidden; }
 
   // ------------------------------------------------------------------ 홈
   const UPDATES = [
+    ['12.02', 'OVR 계산을 바꿨어요 — 차마다 가장 잘 맞는 포지션(스피드·쇼퍼·패밀리·알뜰·일꾼) 기준으로 매겨서 고급차·고성능차가 제 점수를 받아요. 선수 카드에 포지션 순위도 보여요 (가중치를 직접 바꾸면 예전 방식)'],
     ['12.02', '디젤차 정숙성 점수를 더 정확하게 고쳤어요 — 디젤 자체 측정이 없어 가솔린 형제 차 값을 빌려 쓰던 디젤차는 디젤 엔진 소리만큼 더해 다시 매겼어요 (추정 표시)'],
     ['12.02', '렉스턴 디젤 정숙성 점수를 고쳤어요 — 실측이 확인되지 않아 같은 뼈대 무쏘 실측에 디젤 소음을 더해 다시 매겼어요 (추정 표시)'],
     ['12.01', '둘이 같이 — 상대가 카톡으로 보낸 결과 링크를 열면 첫 화면으로 가던 문제를 고쳤어요. 16유형 도감·결과의 대표 차 예시도 새 추천과 맞췄어요'],
