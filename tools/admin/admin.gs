@@ -295,7 +295,7 @@ function rvIgSave(b) {
 }
 
 // ---------------------------------------------------------------- 포스터 소개 동의 (12/2)
-// 오락실 '내 차 주연작'에서 "인스타·앱에 소개해도 좋아요" / "내 차 사진을 카스쿼드 사진으로 써도 좋아요"에 체크한 사람만 옴.
+// 오락실 '내 차 주연작'에서 "이 포스터를 인스타·앱에 소개해도 좋아요"에 체크한 사람의 완성 포스터 1장만 옴.
 // 이미지는 드라이브 폴더 '카스쿼드_포스터'에 저장(비공개), 시트 '포스터' 탭에 한 줄씩. 공개는 운영자가 직접 확인한 뒤에만.
 var PT_TAB = '포스터', PT_DIR = '카스쿼드_포스터';
 function ptFolder() { var it = DriveApp.getFoldersByName(PT_DIR); return it.hasNext() ? it.next() : DriveApp.createFolder(PT_DIR); }
@@ -308,10 +308,12 @@ function ptFile(dataUrl, name) {
 function ptSave(b) {
   var cut = function (v, n) { return String(v == null ? '' : v).slice(0, n); };
   var stamp = Utilities.formatDate(new Date(), admTz(), 'yyyyMMdd_HHmmss'), id = cut(b.id, 20).replace(/[^a-zA-Z0-9_-]/g, '');
-  var img = ptFile(b.img, 'poster_' + id + '_' + stamp + '.jpg'), ph = ptFile(b.ph, 'photo_' + id + '_' + stamp + '.jpg');
-  if (!img && !ph) return { ok: false };
+  var img = ptFile(b.img, 'poster_' + id + '_' + stamp + '.jpg');
+  if (!img) return { ok: false };
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(PT_TAB);
-  if (!sh) { sh = ss.insertSheet(PT_TAB); sh.appendRow(['time', 'id', 'style', 'title', 'poster', 'photo', 'credit', 'status']); }
-  sh.appendRow([new Date(), id, cut(b.st, 20), cut(b.title, 20), img, ph, cut(b.cr, 10), '대기']);
+  if (!sh) { sh = ss.insertSheet(PT_TAB); sh.appendRow(['time', 'id', 'style', 'title', 'poster', 'status']); }
+  sh.appendRow([new Date(), id, cut(b.st, 20), cut(b.title, 20), img, '대기']);
   return { ok: true };
 }
+// 드라이브 권한 허락용: 편집기에서 한 번 실행(폴더만 만들고 끝)
+function ptSetup() { return ptFolder().getName(); }
