@@ -2265,6 +2265,17 @@ body.nlnoscroll { overflow: hidden; }
 .vd .pthint { margin: 6px 0 0; font-size: 13px; font-weight: 700; color: var(--gold); text-align: center; }
 .vd .pthint:empty { display: none; }
 .vd .ptsec { display: flex; flex-direction: column; gap: 7px; }
+.vd .ptfield { display: flex; flex-direction: column; gap: 5px; }
+.vd .ptfield > span { font-size: 13px; font-weight: 700; color: var(--tx); }
+.vd .ptfield > small { font-size: 11.5px; color: var(--mu); }
+.vd .ptrec { margin-top: -2px; }
+.vd .ptmore { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--pn2); }
+.vd .ptmore > summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--tx); list-style: none; }
+.vd .ptmore > summary::-webkit-details-marker { display: none; }
+.vd .ptmore > summary::before { content: '▸ '; color: var(--mu); }
+.vd .ptmore[open] > summary::before { content: '▾ '; }
+.vd .ptmore[open] > .ptsec { margin-top: 10px; }
+.vd .ptagree span small { display: block; margin-top: 2px; color: var(--mu); font-size: 11.5px; }
 .vd .ptlab { margin: 0; font-weight: 800; color: var(--hi); font-size: 15px; }
 .vd .ptlab small { margin-left: 6px; font-weight: 600; color: var(--mu); font-size: 12px; }
 .vd .ptchips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -4970,7 +4981,7 @@ body.nlnoscroll { overflow: hidden; }
   // ------------------------------------------------------------------ 오락실: 한줄평 영화 포스터 (탭 이름은 PT_NAME 한 곳만 바꾸면 됨)
   // 내 별점·태그·한 줄로 영화 포스터를 그려 줌. 전부 폰 안(canvas)에서 그림 — 비용 0, 올린 사진은 어디에도 보내지 않음
   const PT_NAME = '내 차 주연작';
-  const PT = { stage: 'pick', id: '', q: '', s: 0, good: [], bad: [], own: '', line: '', title: '', mine: false, style: 'racing', ph: 'app', up: null, blur: [], send: false, tf: null };
+  const PT = { stage: 'pick', id: '', q: '', cast: '', dir: '', shareP: false, shareU: false, s: 0, good: [], bad: [], own: '', line: '', title: '', mine: false, style: 'racing', ph: 'app', up: null, blur: [], send: false, tf: null };
   const PT_T = { '조용해요': ['소리 없는 질주', '고요한 출근길', '침묵의 동반자'], '연비 좋아요': ['주유소를 잊은 날들', '한 번 넣고 한 달', '기름값의 역습'], '넓어요': ['다 태우고 떠나다', '대가족의 탄생', '넓은 세계'], '잘 나가요': ['추월의 시간', '가속의 법칙', '분노의 출근길'], '승차감 좋아요': ['구름 위의 출근', '흔들리지 않는 하루', '편안한 동행'], '가성비': ['가성비의 제왕', '작지만 큰 한 방', '합리적인 선택'], '디자인': ['돌아보게 되는 차', '주차장의 주인공', '아름다운 질주'], '고장 없어요': ['고장 없는 나날', '믿음의 10만 km', '든든한 파트너'] };
   const PT_B = { '연비 아쉬워요': '주유소 단골의 고백', '좁아요': '좁지만 따뜻한', '힘이 약해요': '느려도 괜찮아', '승차감 딱딱': '단단한 녀석', '비싸요': '비싼 사랑', '잔고장': '애증의 나날', '옵션 부족': '꼭 필요한 것만' };
   const PT_STY = [['racing', '레이싱'], ['retro', '레트로 레이스'], ['noir', '느와르'], ['western', '웨스턴'], ['disaster', '재난'], ['era', '시대극'], ['youth', '청춘'], ['indie', '인디'], ['dream', '꿈의 밤'], ['radio', '라디오'], ['sageuk', '사극'], ['magic', '마법'], ['fantasy', '대서사'], ['hero', '히어로'], ['alien', '우주 공포'], ['twilight', '여름 하늘'], ['lantern', '은하 열차'], ['docu', '다큐 시리즈']];
@@ -5025,7 +5036,7 @@ body.nlnoscroll { overflow: hidden; }
     G.save(); G.translate(0, oy); const g = G;
     await ptFont(PT.style);
     const TF = (z) => `${PT.style === 'hero' ? '900 ' : ''}${z}px "ptf_${PT_FONT[PT.style] || ''}", Jalnan, "Pretendard Variable", Pretendard, sans-serif`;
-    const n = r.md || shortName(r.name), st = PT.style, ph = await ptLoadPhoto(r), img = ph.img ? ptMosaic(ph.img) : null;
+    const n = PT.cast || r.md || shortName(r.name), st = PT.style, ph = await ptLoadPhoto(r), img = ph.img ? ptMosaic(ph.img) : null;
     const D = RVDATA || {}, arr = rvList(D, r.id), title = (PT.title || ptTitles(r)[0]).slice(0, 14);
     const stars = '★'.repeat(PT.s) + '☆'.repeat(5 - PT.s), tag = PT.line ? `“${PT.line}”` : PT.good.length ? PT.good.join(' · ') : n + ', 한 줄로 말하자면';
     const fit = (t, font, max, s0, s1) => { let s = s0; g.font = font(s); while (s > s1 && g.measureText(t).width > max) { s -= 4; g.font = font(s); } return s; };
@@ -5039,7 +5050,7 @@ body.nlnoscroll { overflow: hidden; }
     const clipPh = (path, x, y, w, h, fy, fx) => { g.save(); g.beginPath(); path(); g.clip(); if (img) { const sc = Math.max(w / img.width, h / img.height), iw = img.width * sc, ih = img.height * sc; g.drawImage(img, x + (w - iw) * (fx == null ? 0.5 : fx), y + (h - ih) * (fy == null ? 0.5 : fy), iw, ih); } else { g.fillStyle = '#232936'; g.fillRect(x, y, w, h); g.fillStyle = '#5b6372'; g.font = J(80); g.fillText(r.brand, x + w / 2, y + h / 2); } g.restore(); };
     const box = (x, y, w, h, fy, fx) => clipPh(() => g.rect(x, y, w, h), x, y, w, h, fy, fx);
     const lines2 = (t, font, max, s0) => { const ws = t.split(' '); let best = [t]; if (ws.length > 1) { let bi = 1, bd = 1e9; for (let i = 1; i < ws.length; i++) { const a = ws.slice(0, i).join(' '), b = ws.slice(i).join(' '), d = Math.abs(a.length - b.length); if (d < bd) { bd = d; bi = i; } } best = [ws.slice(0, bi).join(' '), ws.slice(bi).join(' ')]; } let z = s0; g.font = font(z); while (z > 50 && best.some((l) => g.measureText(l).width > max)) { z -= 4; g.font = font(z); } return { L: best, z }; };
-    const cred = `카스쿼드 픽처스 제공 · 각본 ${PT.own && PT.own !== '예전에 탔어요' ? PT.own + ' 탄 ' : ''}오너 · ${shortName(r.name)}${arr.length ? ` · 실제 오너 평점 ★${rvAvg(arr)} (${arr.length}명)` : ''}`;
+    const cred = `카스쿼드 픽처스 제공 · 감독·각본 ${PT.dir || '오너'}${PT.own && PT.own !== '예전에 탔어요' ? ' (' + PT.own + ' 탐)' : ''} · ${PT.cast ? PT.cast + ' 역 ' : ''}${shortName(r.name)}${arr.length ? ` · 실제 오너 평점 ★${rvAvg(arr)} (${arr.length}명)` : ''}`;
     let pcol = '#8a8f99';
     // 별점·크레딧·주소: 템플릿마다 자리·정렬·색을 다르게
     const F = (o) => { const al = o.align || 'center', x = o.x == null ? W / 2 : o.x, y = o.y, mw = o.w || W - 120; g.textAlign = al; pcol = o.sub;
@@ -5294,6 +5305,17 @@ body.nlnoscroll { overflow: hidden; }
     if (story) { G.textAlign = 'center'; G.fillStyle = '#e3b448'; G.font = J(40); G.fillText('CAR SQUAD · ' + PT_NAME, W / 2, 245); G.fillStyle = '#c9ced7'; G.font = P('700', 34); G.fillText('내 차 포스터 만들기 · carsquad.kr', W / 2, oy + PH + 90); }
     return cv;
   }
+  // 동의한 사람만: 포스터 이미지(와 가린 내 차 사진)를 관리실 '포스터' 탭으로 보냄. 감독 이름은 이미지 크레딧에만 있고 따로 보내지 않음
+  async function ptShare(r) {
+    const dk = 'carro_pt_' + new Date().toISOString().slice(0, 10), cnt = +(LS.get(dk) || 0);
+    if (!STATS_URL || cnt >= 5 || !(PT.shareP || (PT.shareU && PT.ph === 'up' && PT.up))) return;
+    try {
+      const body = { t: 'poster', id: r.id, st: PT.style, title: PT.title, v: VID, img: '', ph: '' };
+      if (PT.shareP) body.img = (await makePoster(r, false)).toDataURL('image/jpeg', 0.82);
+      if (PT.shareU && PT.ph === 'up' && PT.up) { const m = ptMosaic(PT.up), k = Math.min(1, 1280 / Math.max(m.width, m.height)), c2 = document.createElement('canvas'); c2.width = Math.round(m.width * k); c2.height = Math.round(m.height * k); c2.getContext('2d').drawImage(m, 0, 0, c2.width, c2.height); body.ph = c2.toDataURL('image/jpeg', 0.85); body.cr = PT.dir || ''; }
+      await fetch(STATS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) }); LS.set(dk, String(cnt + 1));
+    } catch (e) {}
+  }
   function ptSendReview(r) {
     const dk = 'carro_rv_' + new Date().toISOString().slice(0, 10), cnt = +(LS.get(dk) || 0);
     if (!STATS_URL || rvMine()[r.id] || cnt >= 3 || CFG.review === false) return;
@@ -5325,41 +5347,47 @@ body.nlnoscroll { overflow: hidden; }
     const redraw = () => { clearTimeout(tm); tm = setTimeout(async () => { const v = ++ver; const cv = await makePoster(r, false); if (v === ver) im.src = cv.toDataURL('image/jpeg', 0.82); }, 120); };
     const sec = (t, sm) => { const s = c.appendChild(el('div', 'ptsec')); const p = s.appendChild(el('p', 'ptlab', t)); if (sm) p.appendChild(el('small', null, sm)); return s; };
     const chips = (s, arr, on, tap) => { const w = s.appendChild(el('div', 'ptchips')); arr.forEach(([k, t]) => { const b = w.appendChild(btnEl('chip sm', t, () => { tap(k); [...w.children].forEach((x, j) => x.setAttribute('aria-pressed', on(arr[j][0]))); })); b.setAttribute('aria-pressed', on(k)); }); return w; };
-    // 1 별점
-    const s1 = sec('내 별점'); const sw = s1.appendChild(el('div', 'ptstars'));
-    for (let i = 1; i <= 5; i++) { const b = sw.appendChild(btnEl('ptstar' + (i <= PT.s ? ' on' : ''), '★', () => { PT.s = i; [...sw.children].forEach((x, j) => x.classList.toggle('on', j < i)); titles(); redraw(); })); b.setAttribute('aria-label', i + '점'); }
-    // 2 좋은 점 · 아쉬운 점 → 제목 추천이 바뀜
-    const tg = (arr, set, max) => (k) => { const i = set.indexOf(k); if (i >= 0) set.splice(i, 1); else if (set.length < max) set.push(k); if (!PT.mine) PT.title = ''; titles(); redraw(); };
-    chips(sec('좋은 점', '최대 3개 · 제목이 여기서 나와요'), RV_GOOD.map((t) => [t, t]), (k) => PT.good.includes(k), tg(RV_GOOD, PT.good, 3));
-    chips(sec('아쉬운 점', '없으면 넘어가요'), RV_BAD.map((t) => [t, t]), (k) => PT.bad.includes(k), tg(RV_BAD, PT.bad, 2));
-    chips(sec('얼마나 탔어요?'), RV_OWN.map((t) => [t, t]), (k) => PT.own === k, (k) => { PT.own = k; redraw(); });
-    // 3 한 줄
-    const s3 = sec('한 줄 평', '포스터 맨 위에 실려요 · 40자'); const li = s3.appendChild(el('input', 'ptin')); li.maxLength = 40; li.value = PT.line; li.placeholder = '예) 연비 빼면 다 좋은 차, 출퇴근엔 이만한 게 없어요';
-    const lst = s3.appendChild(el('p', 'ptwarn'));
-    li.addEventListener('input', () => { const t = li.value.trim().replace(/\s+/g, ' '); const bad = t ? rvCheck(t) : ''; lst.textContent = bad; PT.line = bad ? '' : t; redraw(); });
-    // 4 영화 제목: 자동 추천 3개 + 직접 쓰기
-    const s4 = sec('영화 제목', '자동 추천 · 눌러서 고르거나 직접 써요'); const tw = s4.appendChild(el('div', 'ptchips')); const ti = s4.appendChild(el('input', 'ptin')); ti.maxLength = 14; ti.placeholder = '직접 쓰기 (14자)';
-    ti.addEventListener('input', () => { const t = ti.value.trim(); PT.title = t && !rvCheck(t) ? t : ''; PT.mine = !!PT.title; [...tw.children].forEach((x) => x.setAttribute('aria-pressed', false)); redraw(); });
-    function titles() { tw.textContent = ''; const L = ptTitles(r); if (!PT.title) PT.title = L[0]; L.forEach((t) => { const b = tw.appendChild(btnEl('chip sm', t, () => { PT.title = t; PT.mine = false; ti.value = ''; [...tw.children].forEach((x) => x.setAttribute('aria-pressed', x === b)); redraw(); })); b.setAttribute('aria-pressed', PT.title === t); }); }
-    titles(); if (PT.mine) ti.value = PT.title;
-    // 5 포스터 모양
-    chips(sec('포스터 장르', '장르마다 색·글씨가 바뀌어요'), PT_STY, (k) => PT.style === k, (k) => { PT.style = k; if (!PT.mine) PT.title = ''; titles(); redraw(); });
-    // 6 사진
-    const s6 = sec('사진', '내 사진은 이 폰 안에서만 쓰이고 어디에도 올라가지 않아요');
+    // 1 포스터 모양
+    chips(sec('1. 포스터 고르기', '18가지 · 고르면 색·글씨·구도가 바뀌어요'), PT_STY, (k) => PT.style === k, (k) => { PT.style = k; if (!PT.mine) PT.title = ''; titles(); redraw(); });
+    // 2 사진
+    const s6 = sec('2. 사진', '내 사진은 이 폰 안에서만 쓰여요 (아래에서 따로 동의할 때만 보내요)');
     const fi = el('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true; s6.appendChild(fi);
-    const pw = chips(s6, [['app', '카스쿼드 사진'], ['up', '내 차 사진 올리기']], (k) => PT.ph === k, (k) => { if (k === 'up' && !PT.up) { fi.click(); return; } PT.ph = k; bdraw(); redraw(); });
-    const bw = s6.appendChild(el('div', 'ptblur')); const bimg = bw.appendChild(el('img')); bimg.alt = '번호판 가리기'; bw.appendChild(el('p', 'pthint', '사진 속 번호판을 손가락으로 눌러 가려 주세요'));
-    const ubt = bw.appendChild(btnEl('chip sm', '방금 가린 것 되돌리기', () => { PT.blur.pop(); ubt.hidden = !PT.blur.length; bdraw(); redraw(); })); ubt.hidden = !PT.blur.length;
+    const pw = chips(s6, [['app', '카스쿼드 사진 쓰기'], ['up', '내 차 사진 올리기']], (k) => PT.ph === k, (k) => { if (k === 'up') { fi.click(); return; } PT.ph = k; bdraw(); share(); redraw(); });
+    const bw = s6.appendChild(el('div', 'ptblur')); const bimg = bw.appendChild(el('img')); bimg.alt = '번호판 가리기'; bw.appendChild(el('p', 'pthint', '번호판·얼굴을 손가락으로 눌러 가려 주세요'));
+    const brow = bw.appendChild(el('div', 'ptchips')); const ubt = brow.appendChild(btnEl('chip sm', '방금 가린 것 되돌리기', () => { PT.blur.pop(); ubt.hidden = !PT.blur.length; bdraw(); redraw(); })); ubt.hidden = !PT.blur.length; brow.appendChild(btnEl('chip sm', '다른 사진으로', () => fi.click()));
     const bdraw = () => { bw.hidden = !(PT.ph === 'up' && PT.up); if (bw.hidden) return; bimg.src = ptMosaic(PT.up).toDataURL('image/jpeg', 0.8); };
     bimg.addEventListener('click', (e) => { const b = bimg.getBoundingClientRect(); PT.blur.push({ x: (e.clientX - b.left) / b.width * PT.up.width, y: (e.clientY - b.top) / b.height * PT.up.height }); ubt.hidden = false; bdraw(); redraw(); });
-    bdraw();
-    fi.addEventListener('change', () => { const f = fi.files && fi.files[0]; if (!f) return; const u = URL.createObjectURL(f); const im2 = new Image(); im2.onload = () => { const k = Math.min(1, 1600 / Math.max(im2.width, im2.height)); const cc = document.createElement('canvas'); cc.width = Math.round(im2.width * k); cc.height = Math.round(im2.height * k); cc.getContext('2d').drawImage(im2, 0, 0, cc.width, cc.height); URL.revokeObjectURL(u); PT.up = cc; PT.blur = []; PT.ph = 'up'; [...pw.children].forEach((x, j) => x.setAttribute('aria-pressed', j === 1)); bdraw(); redraw(); }; im2.src = u; });
-    // 7 진짜 한줄평으로도 (선택)
-    const ag = c.appendChild(el('label', 'csq-agree ptagree')); const ck = ag.appendChild(el('input')); ck.type = 'checkbox'; ck.checked = PT.send; ck.addEventListener('change', () => { PT.send = ck.checked; });
-    ag.appendChild(el('span', null, rvMine()[r.id] ? '이 차엔 이미 한줄평을 남겼어요 (포스터만 저장돼요)' : '이 평을 카스쿼드 한줄평으로도 올릴게요 (실제로 타 본 차 · 운영자 확인 후 올라가요)')); if (rvMine()[r.id]) ck.disabled = true;
+    fi.addEventListener('change', () => { const f = fi.files && fi.files[0]; if (!f) return; const u = URL.createObjectURL(f); const im2 = new Image(); im2.onload = () => { const k = Math.min(1, 1600 / Math.max(im2.width, im2.height)); const cc = document.createElement('canvas'); cc.width = Math.round(im2.width * k); cc.height = Math.round(im2.height * k); cc.getContext('2d').drawImage(im2, 0, 0, cc.width, cc.height); URL.revokeObjectURL(u); PT.up = cc; PT.blur = []; PT.ph = 'up'; [...pw.children].forEach((x, j) => x.setAttribute('aria-pressed', j === 1)); bdraw(); share(); redraw(); }; im2.src = u; fi.value = ''; });
+    // 3 포스터 글씨: 직접 입력
+    const s3 = sec('3. 포스터 글씨', '비워 두면 자동으로 채워요');
+    const field = (lab, ph, max, get, set, tip) => { const w = s3.appendChild(el('label', 'ptfield')); w.appendChild(el('span', null, lab)); const i = w.appendChild(el('input', 'ptin')); i.maxLength = max; i.placeholder = ph; i.value = get(); const warn = s3.appendChild(el('p', 'ptwarn')); if (tip) w.appendChild(el('small', null, tip)); i.addEventListener('input', () => { const t = i.value.trim().replace(/\s+/g, ' '); const bad = t ? rvCheck(t) : ''; warn.textContent = bad; set(bad ? '' : t); redraw(); }); return i; };
+    const ti = field('영화 제목', '직접 쓰기 (14자) · 아래 추천을 눌러도 돼요', 14, () => (PT.mine ? PT.title : ''), (t) => { PT.title = t; PT.mine = !!t; if (!t) titles(); [...tw.children].forEach((x) => x.setAttribute('aria-pressed', PT.title === x.textContent)); });
+    const tw = s3.appendChild(el('div', 'ptchips ptrec'));
+    function titles() { tw.textContent = ''; const L = ptTitles(r); if (!PT.title) PT.title = L[0]; L.forEach((t) => { const b = tw.appendChild(btnEl('chip sm', t, () => { PT.title = t; PT.mine = false; ti.value = ''; [...tw.children].forEach((x) => x.setAttribute('aria-pressed', x === b)); redraw(); })); b.setAttribute('aria-pressed', PT.title === t); }); }
+    field('주연 (차 이름)', `${r.md || shortName(r.name)} · 애칭도 좋아요 (예: 우리 흰둥이)`, 10, () => PT.cast, (t) => { PT.cast = t; if (!PT.mine) { PT.title = ''; titles(); } });
+    field('감독 (내 이름)', '닉네임도 좋아요 · 비우면 "오너"', 10, () => PT.dir, (t) => { PT.dir = t; }, '포스터 크레딧에만 들어가고 서버로 보내지 않아요');
+    field('한 줄 카피', '예) 연비 빼면 다 좋은 차, 출퇴근엔 이만한 게 없어요', 40, () => PT.line, (t) => { PT.line = t; });
+    const s1 = sec('내 별점'); const sw = s1.appendChild(el('div', 'ptstars'));
+    for (let i = 1; i <= 5; i++) { const b = sw.appendChild(btnEl('ptstar' + (i <= PT.s ? ' on' : ''), '★', () => { PT.s = i; [...sw.children].forEach((x, j) => x.classList.toggle('on', j < i)); titles(); redraw(); })); b.setAttribute('aria-label', i + '점'); }
+    // 제목 추천·한줄평용 (접어 둠)
+    const more = c.appendChild(el('details', 'ptmore')); more.appendChild(el('summary', null, '좋은 점 고르고 제목 추천받기 (선택)')); const mb = more.appendChild(el('div', 'ptsec'));
+    const tg = (set, max) => (k) => { const i = set.indexOf(k); if (i >= 0) set.splice(i, 1); else if (set.length < max) set.push(k); if (!PT.mine) PT.title = ''; titles(); redraw(); };
+    const msec = (t, sm) => { const p = mb.appendChild(el('p', 'ptlab', t)); if (sm) p.appendChild(el('small', null, sm)); return mb; };
+    chips(msec('좋은 점', '최대 3개'), RV_GOOD.map((t) => [t, t]), (k) => PT.good.includes(k), tg(PT.good, 3));
+    chips(msec('아쉬운 점', '최대 2개'), RV_BAD.map((t) => [t, t]), (k) => PT.bad.includes(k), tg(PT.bad, 2));
+    chips(msec('얼마나 탔어요?'), RV_OWN.map((t) => [t, t]), (k) => PT.own === k, (k) => { PT.own = k; redraw(); });
+    titles(); bdraw();
+    // 4 저장 + 동의
+    const s4 = sec('4. 저장하기', '동의는 모두 선택이에요 · 안 해도 저장돼요');
+    const agree = (txt, sub, get, set) => { const a = s4.appendChild(el('label', 'csq-agree ptagree')); const k = a.appendChild(el('input')); k.type = 'checkbox'; k.checked = get(); k.addEventListener('change', () => set(k.checked)); const sp = a.appendChild(el('span', null, txt)); if (sub) sp.appendChild(el('small', null, sub)); return [a, k]; };
+    agree('이 포스터를 카스쿼드 인스타·앱에 소개해도 좋아요', '저장할 때 포스터 이미지 1장만 보내요 · 내리고 싶으면 인스타 DM으로 말해 주세요', () => PT.shareP, (v) => { PT.shareP = v; });
+    const [phA, phK] = agree('내가 올린 차 사진을 카스쿼드 차 사진으로 써도 좋아요', '직접 찍은 사진만 · 가린 번호판 그대로 보내요 · 사진 아래 닉네임이 출처로 들어가요', () => PT.shareU, (v) => { PT.shareU = v; });
+    const share = () => { phA.hidden = !(PT.ph === 'up' && PT.up); if (phA.hidden) { PT.shareU = false; phK.checked = false; } };
+    const [, ck] = agree(rvMine()[r.id] ? '이 차엔 이미 한줄평을 남겼어요' : '이 별점·한 줄을 카스쿼드 한줄평으로도 올릴게요', '실제로 타 본 차만 · 운영자 확인 후 올라가요', () => PT.send, (v) => { PT.send = v; }); if (rvMine()[r.id]) ck.disabled = true;
+    share();
     const st = c.appendChild(el('p', 'csq-status')); st.setAttribute('role', 'status');
     const ft = c.appendChild(el('div', 'ptbtns'));
-    const go = (story) => (btn) => { if (!PT.s) { st.textContent = '별점을 먼저 골라 주세요.'; return; } if (PT.send && !PT.own) { st.textContent = '한줄평으로도 올리려면 얼마나 탔는지 골라 주세요.'; return; } st.textContent = ''; if (PT.send && !ck.disabled) { ptSendReview(r); PT.send = false; ck.checked = false; ck.disabled = true; } saveBlob(() => makePoster(r, story).then((cv) => new Promise((res) => cv.toBlob(res, 'image/png'))), `carsquad_poster_${r.id}${story ? '_story' : ''}.png`, btn); };
+    const go = (story) => (btn) => { if (!PT.s) { st.textContent = '별점을 먼저 골라 주세요.'; return; } if (PT.send && !PT.own) { st.textContent = '한줄평으로도 올리려면 위 "제목 추천받기"를 열어 얼마나 탔는지 골라 주세요.'; return; } st.textContent = ''; if (PT.send && !ck.disabled) { ptSendReview(r); PT.send = false; ck.checked = false; ck.disabled = true; } if (PT.shareP || PT.shareU) { ptShare(r); PT.shareP = PT.shareU = false; c.querySelectorAll('.ptagree input').forEach((k, i) => { if (i < 2) k.checked = false; }); } saveBlob(() => makePoster(r, story).then((cv) => new Promise((res) => cv.toBlob(res, 'image/png'))), `carsquad_poster_${r.id}${story ? '_story' : ''}.png`, btn); };
     const b1 = ft.appendChild(btnEl('chip gold big', '포스터 저장 · 공유', () => go(false)(b1)));
     const b2 = ft.appendChild(btnEl('chip big', '스토리용으로 저장', () => go(true)(b2)));
     c.appendChild(el('p', 'note', '사진 출처는 포스터 맨 아래에 자동으로 들어가요. 다른 오너 한줄평이 있으면 평점이 같이 실려요.'));

@@ -29,6 +29,7 @@ function admPost(e) {
   var body;
   try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return null; }
   if (body && body.t === 'duo') return admJson(duoWrite(body));
+  if (body && body.t === 'poster') { try { return admJson(ptSave(body)); } catch (err) { return admJson({ ok: false }); } } // 포스터 소개 동의 (12/2)
   if (body && body.t === 'review' && body.ig === 'Y') { try { rvIgSave(body); } catch (err) {} } // 인스타 소개 동의만 따로 적고, 한줄평 저장은 기존 doPost가 그대로
   if (!body || body.t !== 'admin') return null; // 관리실 요청이 아니면 기존 doPost가 처리
   var gate = admCheckKey(body.key);
@@ -291,4 +292,26 @@ function rvIgSave(b) {
   if (!sh) { sh = ss.insertSheet(RV_IG_TAB); sh.appendRow(['time', 'id', 'car', 'star', 'own', 'good', 'bad', 'msg']); }
   var cut = function (v, n) { return String(v == null ? '' : v).slice(0, n); };
   sh.appendRow([new Date(), cut(b.id, 20), cut(b.name, 60), Number(b.star) || 0, cut(b.own, 20), cut(b.good, 80), cut(b.bad, 80), cut(b.msg, 100)]);
+}
+
+// ---------------------------------------------------------------- 포스터 소개 동의 (12/2)
+// 오락실 '내 차 주연작'에서 "인스타·앱에 소개해도 좋아요" / "내 차 사진을 카스쿼드 사진으로 써도 좋아요"에 체크한 사람만 옴.
+// 이미지는 드라이브 폴더 '카스쿼드_포스터'에 저장(비공개), 시트 '포스터' 탭에 한 줄씩. 공개는 운영자가 직접 확인한 뒤에만.
+var PT_TAB = '포스터', PT_DIR = '카스쿼드_포스터';
+function ptFolder() { var it = DriveApp.getFoldersByName(PT_DIR); return it.hasNext() ? it.next() : DriveApp.createFolder(PT_DIR); }
+function ptFile(dataUrl, name) {
+  var m = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(String(dataUrl || ''));
+  if (!m || m[1].length > 3000000) return '';
+  var blob = Utilities.newBlob(Utilities.base64Decode(m[1]), 'image/jpeg', name);
+  return ptFolder().createFile(blob).getUrl();
+}
+function ptSave(b) {
+  var cut = function (v, n) { return String(v == null ? '' : v).slice(0, n); };
+  var stamp = Utilities.formatDate(new Date(), admTz(), 'yyyyMMdd_HHmmss'), id = cut(b.id, 20).replace(/[^a-zA-Z0-9_-]/g, '');
+  var img = ptFile(b.img, 'poster_' + id + '_' + stamp + '.jpg'), ph = ptFile(b.ph, 'photo_' + id + '_' + stamp + '.jpg');
+  if (!img && !ph) return { ok: false };
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(PT_TAB);
+  if (!sh) { sh = ss.insertSheet(PT_TAB); sh.appendRow(['time', 'id', 'style', 'title', 'poster', 'photo', 'credit', 'status']); }
+  sh.appendRow([new Date(), id, cut(b.st, 20), cut(b.title, 20), img, ph, cut(b.cr, 10), '대기']);
+  return { ok: true };
 }
