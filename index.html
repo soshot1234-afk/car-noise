@@ -2261,6 +2261,13 @@ body.nlnoscroll { overflow: hidden; }
 .vd .pthint { margin: 6px 0 0; font-size: 13px; font-weight: 700; color: var(--gold); text-align: center; }
 .vd .pthint:empty { display: none; }
 .vd .ptsec { display: flex; flex-direction: column; gap: 7px; }
+.vd .ptblur { border: 2px solid var(--gold); border-radius: 14px; padding: 12px; background: var(--pn2); display: flex; flex-direction: column; gap: 8px; }
+.vd .ptbhd { display: flex; align-items: center; gap: 8px; } .vd .ptbhd b { font-size: 16px; color: var(--hi); }
+.vd .ptbtag { font-size: 11.5px; font-weight: 800; color: #fff; background: #e2554c; border-radius: 6px; padding: 2px 7px; }
+.vd .ptbtip { margin: 0; font-size: 13px; color: var(--tx); line-height: 1.5; }
+.vd .ptblur .pthint.warn { color: #e2554c; font-weight: 800; }
+.vd .ptgate { border: 2px solid #e2554c; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; background: var(--pn); }
+.vd .ptgate b { color: #e2554c; font-size: 16px; } .vd .ptgate p { margin: 0; font-size: 13px; color: var(--tx); line-height: 1.5; }
 .vd .ptfield { display: flex; flex-direction: column; gap: 5px; }
 .vd .ptfield > span { font-size: 13px; font-weight: 700; color: var(--tx); }
 .vd .ptfield > small { font-size: 11.5px; color: var(--mu); }
@@ -5008,7 +5015,7 @@ body.nlnoscroll { overflow: hidden; }
     if (img !== PT.up) return img;
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
     PT.blur.forEach((b) => {
-      const w = Math.round(img.width * 0.26), h = Math.round(w / 3.2), x = Math.round(b.x - w / 2), y = Math.round(b.y - h / 2);
+      const w = Math.round(img.width * (b.s || 0.26)), h = Math.round(w / (b.r || 3.2)), x = Math.round(b.x - w / 2), y = Math.round(b.y - h / 2);
       const t = document.createElement('canvas'); t.width = 14; t.height = 4; const tg = t.getContext('2d'); tg.drawImage(c, x, y, w, h, 0, 0, 14, 4);
       g.imageSmoothingEnabled = false; g.drawImage(t, 0, 0, 14, 4, x, y, w, h); g.imageSmoothingEnabled = true;
     });
@@ -5301,14 +5308,13 @@ body.nlnoscroll { overflow: hidden; }
     if (story) { G.textAlign = 'center'; G.fillStyle = '#e3b448'; G.font = J(40); G.fillText('CAR SQUAD · ' + PT_NAME, W / 2, 245); G.fillStyle = '#c9ced7'; G.font = P('700', 34); G.fillText('내 차 포스터 만들기 · carsquad.kr', W / 2, oy + PH + 90); }
     return cv;
   }
-  // 동의한 사람만: 포스터 이미지(와 가린 내 차 사진)를 관리실 '포스터' 탭으로 보냄. 감독 이름은 이미지 크레딧에만 있고 따로 보내지 않음
+  // 포스터 소개에 동의한 사람만: 완성된 포스터 이미지 1장을 관리실 '포스터' 탭으로 보냄(올린 원본 사진·이름은 따로 보내지 않음)
   async function ptShare(r) {
     const dk = 'carro_pt_' + new Date().toISOString().slice(0, 10), cnt = +(LS.get(dk) || 0);
-    if (!STATS_URL || cnt >= 5 || !(PT.shareP || (PT.shareU && PT.ph === 'up' && PT.up))) return;
+    if (!STATS_URL || cnt >= 5 || !PT.shareP) return;
     try {
-      const body = { t: 'poster', id: r.id, st: PT.style, title: PT.title, v: VID, img: '', ph: '' };
-      if (PT.shareP) body.img = (await makePoster(r, false)).toDataURL('image/jpeg', 0.82);
-      if (PT.shareU && PT.ph === 'up' && PT.up) { const m = ptMosaic(PT.up), k = Math.min(1, 1280 / Math.max(m.width, m.height)), c2 = document.createElement('canvas'); c2.width = Math.round(m.width * k); c2.height = Math.round(m.height * k); c2.getContext('2d').drawImage(m, 0, 0, c2.width, c2.height); body.ph = c2.toDataURL('image/jpeg', 0.85); body.cr = PT.dir || ''; }
+      const body = { t: 'poster', id: r.id, st: PT.style, title: PT.title, v: VID, img: '' };
+      body.img = (await makePoster(r, false)).toDataURL('image/jpeg', 0.82);
       await fetch(STATS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) }); LS.set(dk, String(cnt + 1));
     } catch (e) {}
   }
@@ -5346,14 +5352,16 @@ body.nlnoscroll { overflow: hidden; }
     // 1 포스터 모양
     chips(sec('1. 포스터 고르기', '18가지 · 고르면 색·글씨·구도가 바뀌어요'), PT_STY, (k) => PT.style === k, (k) => { PT.style = k; if (!PT.mine) PT.title = ''; titles(); redraw(); });
     // 2 사진
-    const s6 = sec('2. 사진', '내 사진은 이 폰 안에서만 쓰여요 (아래에서 따로 동의할 때만 보내요)');
+    const s6 = sec('2. 사진', '내 사진은 이 폰 안에서만 쓰이고 어디에도 올라가지 않아요');
     const fi = el('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true; s6.appendChild(fi);
     const pw = chips(s6, [['app', '카스쿼드 사진 쓰기'], ['up', '내 차 사진 올리기']], (k) => PT.ph === k, (k) => { if (k === 'up') { fi.click(); return; } PT.ph = k; bdraw(); share(); redraw(); });
-    const bw = s6.appendChild(el('div', 'ptblur')); const bimg = bw.appendChild(el('img')); bimg.alt = '번호판 가리기'; bw.appendChild(el('p', 'pthint', '번호판·얼굴을 손가락으로 눌러 가려 주세요'));
+    const bw = s6.appendChild(el('div', 'ptblur')); const bh = bw.appendChild(el('div', 'ptbhd')); bh.appendChild(el('b', null, '번호판·얼굴 가리기')); bh.appendChild(el('span', 'ptbtag', '꼭 해 주세요')); bw.appendChild(el('p', 'ptbtip', '내 차 번호판, 다른 차 번호판, 사람 얼굴이 보이면 아래 사진에서 그 자리를 눌러 주세요. 누른 곳이 모자이크돼요.'));
+    const bsz = [['n', '번호판', 0.2, 3.2], ['w', '넓게(가까운 번호판)', 0.32, 3.2], ['f', '얼굴', 0.18, 0.85]]; if (!PT.bk) PT.bk = 'n'; const bk = chips(bw, bsz.map(([k, t]) => [k, t]), (k) => PT.bk === k, (k) => { PT.bk = k; });
+    const bimg = bw.appendChild(el('img')); bimg.alt = '번호판 가리기'; const bcnt = bw.appendChild(el('p', 'pthint'));
     const brow = bw.appendChild(el('div', 'ptchips')); const ubt = brow.appendChild(btnEl('chip sm', '방금 가린 것 되돌리기', () => { PT.blur.pop(); ubt.hidden = !PT.blur.length; bdraw(); redraw(); })); ubt.hidden = !PT.blur.length; brow.appendChild(btnEl('chip sm', '다른 사진으로', () => fi.click()));
-    const bdraw = () => { bw.hidden = !(PT.ph === 'up' && PT.up); if (bw.hidden) return; bimg.src = ptMosaic(PT.up).toDataURL('image/jpeg', 0.8); };
-    bimg.addEventListener('click', (e) => { const b = bimg.getBoundingClientRect(); PT.blur.push({ x: (e.clientX - b.left) / b.width * PT.up.width, y: (e.clientY - b.top) / b.height * PT.up.height }); ubt.hidden = false; bdraw(); redraw(); });
-    fi.addEventListener('change', () => { const f = fi.files && fi.files[0]; if (!f) return; const u = URL.createObjectURL(f); const im2 = new Image(); im2.onload = () => { const k = Math.min(1, 1600 / Math.max(im2.width, im2.height)); const cc = document.createElement('canvas'); cc.width = Math.round(im2.width * k); cc.height = Math.round(im2.height * k); cc.getContext('2d').drawImage(im2, 0, 0, cc.width, cc.height); URL.revokeObjectURL(u); PT.up = cc; PT.blur = []; PT.ph = 'up'; [...pw.children].forEach((x, j) => x.setAttribute('aria-pressed', j === 1)); bdraw(); share(); redraw(); }; im2.src = u; fi.value = ''; });
+    const bdraw = () => { bw.hidden = !(PT.ph === 'up' && PT.up); if (bw.hidden) return; bimg.src = ptMosaic(PT.up).toDataURL('image/jpeg', 0.8); bcnt.textContent = PT.blur.length ? `가린 곳 ${PT.blur.length}개 · 더 가릴 곳이 있으면 계속 눌러요` : '아직 가린 곳이 없어요 · 사진을 눌러 가려 주세요'; bcnt.classList.toggle('warn', !PT.blur.length); };
+    bimg.addEventListener('click', (e) => { const b = bimg.getBoundingClientRect(); const z = bsz.find((q) => q[0] === PT.bk) || bsz[0]; PT.blur.push({ x: (e.clientX - b.left) / b.width * PT.up.width, y: (e.clientY - b.top) / b.height * PT.up.height, s: z[2], r: z[3] }); PT.ok = false; ubt.hidden = false; bdraw(); redraw(); });
+    fi.addEventListener('change', () => { const f = fi.files && fi.files[0]; if (!f) return; const u = URL.createObjectURL(f); const im2 = new Image(); im2.onload = () => { const k = Math.min(1, 1600 / Math.max(im2.width, im2.height)); const cc = document.createElement('canvas'); cc.width = Math.round(im2.width * k); cc.height = Math.round(im2.height * k); cc.getContext('2d').drawImage(im2, 0, 0, cc.width, cc.height); URL.revokeObjectURL(u); PT.up = cc; PT.blur = []; PT.ok = false; PT.ph = 'up'; [...pw.children].forEach((x, j) => x.setAttribute('aria-pressed', j === 1)); bdraw(); share(); redraw(); setTimeout(() => bw.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); }; im2.src = u; fi.value = ''; });
     // 3 포스터 글씨: 직접 입력
     const s3 = sec('3. 포스터 글씨', '비워 두면 자동으로 채워요');
     const field = (lab, ph, max, get, set, tip) => { const w = s3.appendChild(el('label', 'ptfield')); w.appendChild(el('span', null, lab)); const i = w.appendChild(el('input', 'ptin')); i.maxLength = max; i.placeholder = ph; i.value = get(); const warn = s3.appendChild(el('p', 'ptwarn')); if (tip) w.appendChild(el('small', null, tip)); i.addEventListener('input', () => { const t = i.value.trim().replace(/\s+/g, ' '); const bad = t ? rvCheck(t) : ''; warn.textContent = bad; set(bad ? '' : t); redraw(); }); return i; };
@@ -5362,8 +5370,8 @@ body.nlnoscroll { overflow: hidden; }
     function titles() { tw.textContent = ''; const L = ptTitles(r); if (!PT.title) PT.title = L[0]; L.forEach((t) => { const b = tw.appendChild(btnEl('chip sm', t, () => { PT.title = t; PT.mine = false; ti.value = ''; [...tw.children].forEach((x) => x.setAttribute('aria-pressed', x === b)); redraw(); })); b.setAttribute('aria-pressed', PT.title === t); }); }
     field('주연 (차 이름)', `${r.md || shortName(r.name)} · 애칭도 좋아요 (예: 우리 흰둥이)`, 10, () => PT.cast, (t) => { PT.cast = t; if (!PT.mine) { PT.title = ''; titles(); } });
     field('감독 (내 이름)', '닉네임도 좋아요 · 비우면 "오너"', 10, () => PT.dir, (t) => { PT.dir = t; }, '포스터 크레딧에만 들어가고 서버로 보내지 않아요');
-    field('자동차 한줄평', '예) 연비 빼면 다 좋은 차, 출퇴근엔 이만한 게 없어요', 40, () => PT.line, (t) => { PT.line = t; });
-    const s1 = sec('자동차 별점', '이 차, 몇 점 주실래요?'); const sw = s1.appendChild(el('div', 'ptstars'));
+    field('이 차에 대한 한줄평', '예) 연비 빼면 다 좋은 차, 출퇴근엔 이만한 게 없어요', 40, () => PT.line, (t) => { PT.line = t; });
+    const s1 = sec('이 차에 대한 별점', '몇 점 주실래요?'); const sw = s1.appendChild(el('div', 'ptstars'));
     for (let i = 1; i <= 5; i++) { const b = sw.appendChild(btnEl('ptstar' + (i <= PT.s ? ' on' : ''), '★', () => { PT.s = i; [...sw.children].forEach((x, j) => x.classList.toggle('on', j < i)); titles(); redraw(); })); b.setAttribute('aria-label', i + '점'); }
     // 제목 추천·한줄평용 (접어 둠)
     const more = c.appendChild(el('details', 'ptmore')); more.appendChild(el('summary', null, '좋은 점 고르고 제목 추천받기 (선택)')); const mb = more.appendChild(el('div', 'ptsec'));
@@ -5377,13 +5385,14 @@ body.nlnoscroll { overflow: hidden; }
     const s4 = sec('4. 저장하기', '동의는 모두 선택이에요 · 안 해도 저장돼요');
     const agree = (txt, sub, get, set) => { const a = s4.appendChild(el('label', 'csq-agree ptagree')); const k = a.appendChild(el('input')); k.type = 'checkbox'; k.checked = get(); k.addEventListener('change', () => set(k.checked)); const sp = a.appendChild(el('span', null, txt)); if (sub) sp.appendChild(el('small', null, sub)); return [a, k]; };
     agree('이 포스터를 카스쿼드 인스타·앱에 소개해도 좋아요', '저장할 때 포스터 이미지 1장만 보내요 · 내리고 싶으면 인스타 DM으로 말해 주세요', () => PT.shareP, (v) => { PT.shareP = v; });
-    const [phA, phK] = agree('내가 올린 차 사진을 카스쿼드 차 사진으로 써도 좋아요', '직접 찍은 사진만 · 가린 번호판 그대로 보내요 · 사진 아래 닉네임이 출처로 들어가요', () => PT.shareU, (v) => { PT.shareU = v; });
-    const share = () => { phA.hidden = !(PT.ph === 'up' && PT.up); if (phA.hidden) { PT.shareU = false; phK.checked = false; } };
-    const [, ck] = agree(rvMine()[r.id] ? '이 차엔 이미 한줄평을 남겼어요' : '이 별점·한줄평을 카스쿼드 차 한줄평으로도 올릴게요', '실제로 타 본 차만 · 얼마나 탔는지 골라야 해요 · 운영자 확인 후 올라가요', () => PT.send, (v) => { PT.send = v; if (v && !PT.own) { more.open = true; st.textContent = '위 칸에서 얼마나 탔는지 골라 주세요.'; } }); if (rvMine()[r.id]) ck.disabled = true;
+    const share = () => {};
+    const [, ck] = agree(rvMine()[r.id] ? '이 차엔 이미 한줄평을 남겼어요' : '이 차에 대한 한줄평으로도 남길게요 (별점·한줄평이 카스쿼드 차 정보에 올라가요)', '실제로 타 본 차만 · 얼마나 탔는지 골라야 해요 · 운영자 확인 후 올라가요', () => PT.send, (v) => { PT.send = v; if (v && !PT.own) { more.open = true; st.textContent = '위 칸에서 얼마나 탔는지 골라 주세요.'; } }); if (rvMine()[r.id]) ck.disabled = true;
     share();
     const st = c.appendChild(el('p', 'csq-status')); st.setAttribute('role', 'status');
+    const gate = c.appendChild(el('div', 'ptgate')); gate.hidden = true; gate.appendChild(el('b', null, '번호판·얼굴, 가리셨나요?')); gate.appendChild(el('p', null, '올린 사진에서 아직 가린 곳이 없어요. 번호판이나 사람 얼굴이 보이면 꼭 가려 주세요. 인스타·카톡에 올리면 누구나 볼 수 있어요.')); const gb = gate.appendChild(el('div', 'ptchips'));
+    gb.appendChild(btnEl('chip gold sm', '가리러 가기', () => { gate.hidden = true; bw.scrollIntoView({ behavior: 'smooth', block: 'start' }); })); gb.appendChild(btnEl('chip sm', '가릴 게 없어요, 저장할게요', () => { PT.ok = true; gate.hidden = true; st.textContent = '이제 저장 버튼을 다시 눌러 주세요.'; }));
     const ft = c.appendChild(el('div', 'ptbtns'));
-    const go = (story) => (btn) => { if (!PT.s) { st.textContent = '별점을 먼저 골라 주세요.'; return; } if (PT.send && !PT.own) { st.textContent = '한줄평으로도 올리려면 위 "제목 추천받기"를 열어 얼마나 탔는지 골라 주세요.'; return; } st.textContent = ''; if (PT.send && !ck.disabled) { ptSendReview(r); PT.send = false; ck.checked = false; ck.disabled = true; } if (PT.shareP || PT.shareU) { ptShare(r); PT.shareP = PT.shareU = false; c.querySelectorAll('.ptagree input').forEach((k, i) => { if (i < 2) k.checked = false; }); } saveBlob(() => makePoster(r, story).then((cv) => new Promise((res) => cv.toBlob(res, 'image/png'))), `carsquad_poster_${r.id}${story ? '_story' : ''}.png`, btn); };
+    const go = (story) => (btn) => { if (!PT.s) { st.textContent = '별점을 먼저 골라 주세요.'; return; } if (PT.ph === 'up' && PT.up && !PT.blur.length && !PT.ok) { gate.hidden = false; gate.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } gate.hidden = true; if (PT.send && !PT.own) { st.textContent = '한줄평으로도 올리려면 위 "제목 추천받기"를 열어 얼마나 탔는지 골라 주세요.'; return; } st.textContent = ''; if (PT.send && !ck.disabled) { ptSendReview(r); PT.send = false; ck.checked = false; ck.disabled = true; } if (PT.shareP) { ptShare(r); PT.shareP = false; const k0 = c.querySelector('.ptagree input'); if (k0) k0.checked = false; } saveBlob(() => makePoster(r, story).then((cv) => new Promise((res) => cv.toBlob(res, 'image/png'))), `carsquad_poster_${r.id}${story ? '_story' : ''}.png`, btn); };
     const b1 = ft.appendChild(btnEl('chip gold big', '포스터 저장 · 공유', () => go(false)(b1)));
     const b2 = ft.appendChild(btnEl('chip big', '스토리용으로 저장', () => go(true)(b2)));
     c.appendChild(el('p', 'note', '사진 출처는 포스터 맨 아래에 자동으로 들어가요. 다른 오너 한줄평이 있으면 평점이 같이 실려요.'));
