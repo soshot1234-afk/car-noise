@@ -1623,7 +1623,10 @@ body.kkopen{overflow:hidden}
 .vd.nl .nlgph { height: 190px; border-radius: 14px; }
 .vd.nl .nlgcard-hd { padding: 12px 2px 0; }
 .vd.nl .nlgcard-hd h1 { font-size: 25px; }
-.vd.nl .nlgrow { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; margin-top: 8px; }
+.vd.nl .nlgscale { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; margin-top: 10px; padding: 6px 10px; border-radius: 10px; background: #f3f5f7; }
+.nlgscale b { font-size: 13.5px; font-weight: 800; color: #15181e; white-space: nowrap; }
+.nlgscale small { font-size: 12px; color: #6b7280; white-space: nowrap; }
+.nlgrow { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; margin-top: 8px; }
 .vd.nl .nlgrow .nlcg b { font-size: 34px; }
 .vd.nl .nlgstats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .vd.nl .nlgstats div { background: #f3f5f7; border-radius: 12px; padding: 7px 10px; display: flex; justify-content: space-between; align-items: center; }
@@ -8888,6 +8891,7 @@ body.nlnoscroll { overflow: hidden; }
     const end = () => {
       if (!drag) return; drag = null; gb.classList.remove('drag');
       if (cy <= 30 || cy >= 70) { const k = G.findIndex(([, , c, rw]) => X(c) === cx && (rw ? cy >= 70 : cy <= 30)); if (k >= 0) return go(k); }
+    { const sc = gin.appendChild(el('div', 'nlgscale')); sc.appendChild(el('b', null, '능력치 20점 만점 · 1점이 최하')); sc.appendChild(el('small', null, '10점 안팎이 보통')); }
       cx = 50; cy = NY; put(cx, cy); slots.forEach((sb) => sb.classList.remove('on'));
     };
     knob.addEventListener('pointerup', end); knob.addEventListener('pointercancel', end);
