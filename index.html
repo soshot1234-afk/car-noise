@@ -291,7 +291,14 @@ html, body { margin: 0; background: #14161b; }
 .vd .fy td.mu { color: var(--mu); font-size: 11.5px; }
 .vd #tFun td.num small { display: block; color: var(--mu); font-size: 11px; }
 /* attribute affordance */
-.vd .abar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--hover); }
+.vd .ascale { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--hover); }
+.ascale > b { font-size: 14px; font-weight: 700; }
+.ascale .asc-t { font-size: 14px; font-weight: 700; }
+.ascale .asc-t::before { content: '·'; margin-right: 6px; color: var(--mu); }
+.ascale .asc-r { display: inline-flex; gap: 4px; flex-basis: 100%; align-items: center; }
+.ascale .asc-r .av { font-size: 12px; min-width: 0; padding: 2px 6px; }
+.ascale small { font-size: 12px; color: var(--mu); }
+.abar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--hover); }
 .vd .ahint { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; color: var(--mu); padding: 5px 8px; border: 1px solid #2e4a8a; background: var(--hintbg); border-radius: 3px; animation: hintpulse 1.6s ease-in-out 3; }
 .vd .ahint b { color: var(--link); font-weight: 600; }
 .vd .ahint .hx { appearance: none; border: 0; background: var(--sel); color: #fff; font-size: 11.5px; padding: 2px 8px; border-radius: 2px; cursor: pointer; margin-left: 4px; }
@@ -2665,7 +2672,7 @@ body.nlnoscroll { overflow: hidden; }
     CARS.forEach((r) => {
       r.safety_pts = safetyPts(r); r.depy = r.dep && r.dep.r > 0.5 && r.dep.r < 1.02 ? Math.round((1 - r.dep.r) * 1000) / 10 : NaN;
       const e = EST[r.id] || {};
-      if (isNaN(r.safety_pts) && e.safety_pts) { r.safety_pts = Math.round((e.safety_pts[0] - 1.5) * 10) / 10; r._e.safety_pts = { s: e.safety_pts[1] + ' · 충돌평가 없어 1.5점 낮춤', c: e.safety_pts[2] }; } /* 추정 안전 점수가 실제 평가받은 차보다 높게 나오지 않게 */
+      if (isNaN(r.safety_pts) && e.safety_pts) { const sib = /^같은 모델 충돌평가 준용/.test(e.safety_pts[1]); /* 같은 모델(이전·형제 세대) 실제 평가를 빌려 쓸 땐 이중 감점 안 함 */ r.safety_pts = Math.round((e.safety_pts[0] - (sib ? 0 : 1.5)) * 10) / 10; r._e.safety_pts = { s: e.safety_pts[1] + (sib ? '' : ' · 충돌평가 없어 1.5점 낮춤'), c: e.safety_pts[2] }; } /* 추정 안전 점수가 실제 평가받은 차보다 높게 나오지 않게 */
       if (isNaN(r.depy) && e.depy) { r.depy = e.depy[0]; r._e.depy = { s: e.depy[1], c: e.depy[2] }; }
     });
     // 세대 보정(살짝): ① 이전 세대는 차가 오래될수록 1년 감가율이 커 보이는 만큼의 절반만 빼 줌 ② 옛날 신차가는 물가(연 2.3%)만큼 지금 돈으로 바꿔서 몸값 비교
@@ -3144,6 +3151,13 @@ body.nlnoscroll { overflow: hidden; }
     [[r.av_url, /autoview/.test(r.av_url || '') ? '오토뷰' : /carconfections/.test(r.av_url || '') ? 'Car Confections' : /auto-motor/.test(r.av_url || '') ? 'auto motor und sport' : '소음 출처'], [encarLink(r, {}), '엔카 매물'], [naverUrl(r), '네이버']].forEach(([u, t]) => { if (u) { const a = lk.appendChild(el('a', null, t)); a.href = u; a.target = '_blank'; a.rel = 'noopener'; } });
     // middle attributes
     const M = box.appendChild(el('div', 'pattrs'));
+    const scl = M.appendChild(el('div', 'ascale'));
+    scl.appendChild(el('b', null, '능력치 기준'));
+    scl.appendChild(el('span', 'asc-t', '20점 만점 · 1점이 최하'));
+    const sr = scl.appendChild(el('span', 'asc-r'));
+    [['c-bad', '1–5'], ['c-lo', '6–10'], ['c-md', '11–15'], ['c-hi', '16–20']].forEach(([c, t]) => sr.appendChild(el('span', 'av ' + c, t)));
+    sr.appendChild(el('small', null, '10점 안팎이 보통'));
+    scl.appendChild(el('small', null, '일반 승용차끼리 줄 세운 위치예요 · 빗금 칸은 추정'));
     const bar = M.appendChild(el('div', 'abar'));
     if (!hintDone && !showVals) { const h = bar.appendChild(el('div', 'ahint')); h.id = 'ahint'; h.appendChild(el('b', null, '▸ 능력치를 누르면 실제 기록이 나와요')); h.appendChild(el('span', null, ' — 예: 가속력 → 제로백 몇 초')); const x = h.appendChild(el('button', 'hx', '알겠어요')); x.addEventListener('click', (e) => { e.stopPropagation(); dismissHint(); }); }
     else bar.appendChild(el('span', 'note', '능력치를 누르면 실제 기록이 펼쳐집니다'));
@@ -6123,7 +6137,7 @@ body.nlnoscroll { overflow: hidden; }
     // photo
     const info = photoCache[r.photo]; const m = manual(r);
     const img = await loadImg(m ? m.url : (thumbUrl(r, 960) || (info && info.url)), m ? null : r);
-    const py = 96, ph = 520;
+    const py = 96, ph = 474;
     if (img) { const sc = Math.max(W / img.width, ph / img.height), iw = img.width * sc, ih = img.height * sc; g.save(); g.beginPath(); g.rect(0, py, W, ph); g.clip(); g.drawImage(img, (W - iw) / 2, py + (ph - ih) / 2, iw, ih); g.restore(); }
     else { g.fillStyle = '#242832'; g.fillRect(0, py, W, ph); g.fillStyle = '#8a92a3'; g.font = C('700', 90); g.textAlign = 'center'; g.fillText(r.brand, W / 2, py + ph / 2 + 30); g.textAlign = 'left'; }
     const sh = g.createLinearGradient(0, py + ph - 220, 0, py + ph); sh.addColorStop(0, 'rgba(15,17,22,0)'); sh.addColorStop(1, 'rgba(15,17,22,.95)'); g.fillStyle = sh; g.fillRect(0, py + ph - 220, W, 220);
@@ -6138,7 +6152,9 @@ body.nlnoscroll { overflow: hidden; }
     g.fillStyle = '#c9cfdb'; g.font = F('500', 28);
     g.fillText(`${r.body || ''} · ${r.powertrain || ''} · ${r.legend ? '마지막 신차가' : '신차가'} ${fmt(r.price)}만 원` + (blank(r.used_price) ? '' : ` · 중고 ${fmt(r.used_price)}만`), 40, py + ph - 24);
     // attributes 3 columns
-    let y0 = py + ph + 40;
+    g.fillStyle = '#e3b448'; g.font = F('700', 26); g.fillText('능력치 20점 만점 · 1점이 최하', 40, py + ph + 44);
+    g.fillStyle = '#8a92a3'; g.font = F('500', 22); g.textAlign = 'right'; g.fillText('10점 안팎이 보통', W - 40, py + ph + 44); g.textAlign = 'left';
+    let y0 = py + ph + 40 + 46;
     const cols = [['피지컬'], ['멘탈', '히든'], ['테크닉', '선수정보']];
     const cw = (W - 80) / 3;
     const colr = (v) => isNaN(v) ? '#5b6270' : v >= 16 ? '#3ddc84' : v >= 11 ? '#e3b448' : v >= 6 ? '#f08c3a' : '#e5484d';
