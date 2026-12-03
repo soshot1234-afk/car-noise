@@ -1620,7 +1620,10 @@ body.kkopen{overflow:hidden}
 .vd.nl .nlgph { height: 190px; border-radius: 14px; }
 .vd.nl .nlgcard-hd { padding: 12px 2px 0; }
 .vd.nl .nlgcard-hd h1 { font-size: 25px; }
-.vd.nl .nlgrow { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; margin-top: 8px; }
+.vd.nl .nlgscale { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; margin-top: 10px; padding: 6px 10px; border-radius: 10px; background: #f3f5f7; }
+.nlgscale b { font-size: 13.5px; font-weight: 800; color: #15181e; white-space: nowrap; }
+.nlgscale small { font-size: 12px; color: #6b7280; white-space: nowrap; }
+.nlgrow { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; margin-top: 8px; }
 .vd.nl .nlgrow .nlcg b { font-size: 34px; }
 .vd.nl .nlgstats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .vd.nl .nlgstats div { background: #f3f5f7; border-radius: 12px; padding: 7px 10px; display: flex; justify-content: space-between; align-items: center; }
@@ -8888,6 +8891,7 @@ body.nlnoscroll { overflow: hidden; }
     const gin = gc.appendChild(el('div', 'nlgin'));
     const ph = gin.appendChild(el('div', 'nlhero short nlgph')); photo(ph, r);
     const hd = gin.appendChild(el('div', 'nlchd nlgcard-hd')); { const lg = nlLogo(r.brand, 30); if (lg) { const lw = hd.appendChild(btnEl('nlplogo', '', () => nlGoBrowse(r.brand))); lw.setAttribute('aria-label', r.brand + ' 모델 보기'); lw.appendChild(lg); } } hd.appendChild(el('small', null, [r.brand, r.body, r.powertrain].filter(Boolean).join(' · '))); hd.appendChild(el('h1', 'jal', nlBrandless(r)));
+    { const sc = gin.appendChild(el('div', 'nlgscale')); sc.appendChild(el('b', null, '능력치 20점 만점 · 1점이 최하')); sc.appendChild(el('small', null, '10점 안팎이 보통')); }
     const row = gin.appendChild(el('div', 'nlgrow'));
     const g1 = row.appendChild(el('div', 'nlcg')); g1.innerHTML = nlGauge(r._ovr / 100, 112); g1.appendChild(el('b', null, ovrTxt(r))); g1.appendChild(el('small', null, 'OVR'));
     const st = row.appendChild(el('div', 'nlgstats'));
