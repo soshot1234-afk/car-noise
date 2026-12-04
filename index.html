@@ -8897,7 +8897,6 @@ body.nlnoscroll { overflow: hidden; }
     const end = () => {
       if (!drag) return; drag = null; gb.classList.remove('drag');
       if (cy <= 30 || cy >= 70) { const k = G.findIndex(([, , c, rw]) => X(c) === cx && (rw ? cy >= 70 : cy <= 30)); if (k >= 0) return go(k); }
-    { const sc = gin.appendChild(el('div', 'nlgscale')); sc.appendChild(el('b', null, '능력치 20점 만점 · 1점이 최하')); sc.appendChild(el('small', null, '10점 안팎이 보통')); }
       cx = 50; cy = NY; put(cx, cy); slots.forEach((sb) => sb.classList.remove('on'));
     };
     knob.addEventListener('pointerup', end); knob.addEventListener('pointercancel', end);
