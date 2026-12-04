@@ -1079,7 +1079,7 @@ html, body { margin: 0; background: #14161b; }
 .vd .mbaxi span { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--hi); }
 .vd .mbaxi small { color: var(--mu); font-size: 12px; }
 .vd .mbstart { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.vd .mbstart .chip { margin-left: 0; border-radius: 8px; }
+.vd .mbstart .chip { margin-left: 0; border-radius: 8px; word-break: keep-all; } /* 320px에서 "바로 포스터 만/들기"처럼 낱말 중간이 쪼개지던 문제 */
 .vd .mbdex { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; padding: 10px 14px 14px; }
 .vd .mbtile { word-break: keep-all; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--pn2); color: var(--tx); font: inherit; cursor: pointer; }
 .vd .mbtile:hover { border-color: #e3b448; }
@@ -9526,7 +9526,7 @@ body.nlnoscroll { overflow: hidden; }
         if (/^(중고|중고차)$/.test(t)) { close(); flag = '중고'; return; }
         const ym = t.match(/^(19|20)(\d\d)(년식?|년형)?$/); if (ym) { if (ph) phYr = +(ym[1] + ym[2]); return; }
         if (INTENT_WORDS.test(t) || /^\d+(\.\d+)?(만|천|억)/.test(t) || (VERB.test(t) && !searchCars(t, 1).length)) { return; }
-        if (ph && (!isModelStart(t) || GENERIC.test(t)) && searchCars(ph + ' ' + t, 3).length) { ph += ' ' + t; return; } // '레이 EV'·'니로 EV'처럼 동력 낱말은 앞 차 이름에 붙임
+        if (ph && (!isModelStart(t) || GENERIC.test(t) || /^일렉트릭$/.test(t)) && searchCars(ph + ' ' + t, 3).length) { ph += ' ' + t; return; } // '레이 EV'·'니로 EV'·'캐스퍼 일렉트릭'처럼 동력 낱말은 앞 차 이름에 붙임('일렉트릭 GLB'가 있어도)
         if (GENERIC.test(t)) return;
         if (BR.has(norm(t))) { close(); brand = t.replace(/차$/, ''); return; }
         if (t.length < 2 && !/^[a-z0-9]$/i.test(t)) return;
