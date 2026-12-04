@@ -7347,6 +7347,12 @@ body.nlnoscroll { overflow: hidden; }
 
   // ------------------------------------------------------------------ 홈
   const UPDATES = [
+    ['12.03', '선수 능력치 맨 위와 「선수 카드 공유」 이미지에 기준(20점 만점 · 1점이 최하)을 적었어요. 같은 모델 이전 세대 충돌평가를 빌려 쓰는 차(머스탱 7세대·카이엔 등)는 안전 점수를 추가로 깎지 않아요.'],
+    ['12.03', '「내 차 시네마」에서 올린 사진을 끌거나 두 손가락으로 크기·위치를 맞출 수 있어요. 어두운 사진은 자동으로 밝게, 포스터를 누르면 크게 보여요. 만들던 포스터는 이 폰에 7일 남아서 껐다 켜도 이어서 만들 수 있어요.'],
+    ['12.02', '「내 차 시네마」를 단계별로 바꿨어요 — 위에 포스터·스타일이 떠 있고 차→사진→제목→주연→한줄평→저장 순서로 넘겨요. 카톡으로 보내면 포스터 그림과 "나도 만들어 보기" 버튼이 같이 가요'],
+    ['12.02', '오락실에 「내 차 시네마」가 생겼어요 — 타 본 차를 영화 포스터로 만들어요. 19가지 포스터, 카스쿼드 사진이나 내 사진(번호판·얼굴 가리기), 제목·주연·한줄평 직접 쓰기, 저장·카톡으로 보내기'],
+    ['12.02', 'OVR 계산을 바꿨어요 — 차마다 가장 잘 맞는 포지션(스피드·쇼퍼·패밀리·알뜰·일꾼) 기준으로 매겨서 고급차·고성능차가 제 점수를 받아요. 선수 카드에 포지션 순위도 보여요 (가중치를 직접 바꾸면 예전 방식)'],
+    ['12.02', '디젤차 정숙성 점수를 더 정확하게 고쳤어요 — 디젤 자체 측정이 없어 가솔린 형제 차 값을 빌려 쓰던 디젤차는 디젤 엔진 소리만큼 더해 다시 매겼어요 (추정 표시)'],
     ['12.02', '렉스턴 디젤 정숙성 점수를 고쳤어요 — 실측이 확인되지 않아 같은 뼈대 무쏘 실측에 디젤 소음을 더해 다시 매겼어요 (추정 표시)'],
     ['12.01', '둘이 같이 — 상대가 카톡으로 보낸 결과 링크를 열면 첫 화면으로 가던 문제를 고쳤어요. 16유형 도감·결과의 대표 차 예시도 새 추천과 맞췄어요'],
     ['12.01', '차 MBTI 새로워졌어요 — 질문이 매번 섞여 나오고, 내 답에 맞춘 나만의 TOP5가 생겼어요. 둘이 같이는 둘 다 만족하는 차·각자 픽으로 나눠 보여 줘요. 오락실 결과마다 카톡 공유 버튼도 생겼어요'],
@@ -8937,6 +8943,7 @@ body.nlnoscroll { overflow: hidden; }
     const gin = gc.appendChild(el('div', 'nlgin'));
     const ph = gin.appendChild(el('div', 'nlhero short nlgph')); photo(ph, r);
     const hd = gin.appendChild(el('div', 'nlchd nlgcard-hd')); { const lg = nlLogo(r.brand, 30); if (lg) { const lw = hd.appendChild(btnEl('nlplogo', '', () => nlGoBrowse(r.brand))); lw.setAttribute('aria-label', r.brand + ' 모델 보기'); lw.appendChild(lg); } } hd.appendChild(el('small', null, [r.brand, r.body, r.powertrain].filter(Boolean).join(' · '))); hd.appendChild(el('h1', 'jal', nlBrandless(r)));
+    { const sc = gin.appendChild(el('div', 'nlgscale')); sc.appendChild(el('b', null, '능력치 20점 만점 · 1점이 최하')); sc.appendChild(el('small', null, '10점 안팎이 보통')); }
     const row = gin.appendChild(el('div', 'nlgrow'));
     const g1 = row.appendChild(el('div', 'nlcg')); g1.innerHTML = nlGauge(r._ovr / 100, 112); g1.appendChild(el('b', null, ovrTxt(r))); g1.appendChild(el('small', null, 'OVR'));
     const st = row.appendChild(el('div', 'nlgstats'));
