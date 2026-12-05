@@ -119,11 +119,26 @@ function admDash() {
   var last7 = [];
   for (var j = 6; j >= 0; j--) { var dk = admDay(new Date(now.getTime() - j * 864e5)); last7.push([dk, cnt(dk)]); }
   var first = Object.keys(days).sort()[0] || today;
+  // 12/05 재방문: 기기 번호(vid)가 처음 찍힌 날보다 뒤에 또 오면 재방문
+  var firstSeen = {};
+  Object.keys(days).sort().forEach(function (k) { Object.keys(days[k]).forEach(function (v) { if (v.indexOf('row') !== 0 && !firstSeen[v]) firstSeen[v] = k; }); });
+  var retOf = function (set, before) { var r = 0; Object.keys(set).forEach(function (v) { if (firstSeen[v] && firstSeen[v] < before) r++; }); return r; };
+  var daily = [], weekly = [], wk = null, wkSet = {};
+  for (var t = new Date(+first.slice(0, 4), +first.slice(5, 7) - 1, +first.slice(8, 10), 12); admDay(t) <= today; t = new Date(t.getTime() + 864e5)) {
+    var dk2 = admDay(t), set = days[dk2] || {};
+    daily.push([dk2, cnt(dk2), retOf(set, dk2)]);
+    var mon = admDay(new Date(t.getTime() - ((t.getDay() + 6) % 7) * 864e5)); // 월요일 시작 주
+    if (mon !== wk) { if (wk) weekly.push([wk, Object.keys(wkSet).length, retOf(wkSet, wk)]); wk = mon; wkSet = {}; }
+    Object.keys(set).forEach(function (v) { wkSet[v] = 1; });
+  }
+  if (wk) weekly.push([wk, Object.keys(wkSet).length, retOf(wkSet, wk)]);
+  var multi = {}; Object.keys(days).forEach(function (k) { Object.keys(days[k]).forEach(function (v) { if (firstSeen[v]) multi[v] = (multi[v] || 0) + 1; }); });
+  var returners = Object.keys(multi).filter(function (v) { return multi[v] > 1; }).length;
   var top = Object.keys(carsToday).map(function (k) { return [k, carsToday[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 5);
   var rv = admReviews(), ib = admInbox();
   return {
     today: cnt(today), yesterday: cnt(yest), total: total, devices: Object.keys(devices).length, since: first,
-    last7: last7, top: top,
+    last7: last7, top: top, daily: daily.slice(-180), weekly: weekly.slice(-30), returners: returners,
     pending: rv.filter(function (x) { return x.st === ''; }).length,
     newReviewsToday: rv.filter(function (x) { return x.day === today; }).length,
     inbox: ib.filter(function (x) { return !x.done; }).length,
