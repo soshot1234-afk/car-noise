@@ -29,6 +29,8 @@ function admPost(e) {
   var body;
   try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return null; }
   if (body && body.t === 'duo') return admJson(duoWrite(body));
+  if (body && body.t === 'poster') { try { return admJson(ptSave(body)); } catch (err) { return admJson({ ok: false }); } } // 포스터 소개 동의 (12/2)
+  if (body && body.t === 'review' && body.ig === 'Y') { try { rvIgSave(body); } catch (err) {} } // 인스타 소개 동의만 따로 적고, 한줄평 저장은 기존 doPost가 그대로
   if (!body || body.t !== 'admin') return null; // 관리실 요청이 아니면 기존 doPost가 처리
   var gate = admCheckKey(body.key);
   if (gate) return admJson({ ok: false, error: gate });
@@ -117,11 +119,26 @@ function admDash() {
   var last7 = [];
   for (var j = 6; j >= 0; j--) { var dk = admDay(new Date(now.getTime() - j * 864e5)); last7.push([dk, cnt(dk)]); }
   var first = Object.keys(days).sort()[0] || today;
+  // 12/05 재방문: 기기 번호(vid)가 처음 찍힌 날보다 뒤에 또 오면 재방문
+  var firstSeen = {};
+  Object.keys(days).sort().forEach(function (k) { Object.keys(days[k]).forEach(function (v) { if (v.indexOf('row') !== 0 && !firstSeen[v]) firstSeen[v] = k; }); });
+  var retOf = function (set, before) { var r = 0; Object.keys(set).forEach(function (v) { if (firstSeen[v] && firstSeen[v] < before) r++; }); return r; };
+  var daily = [], weekly = [], wk = null, wkSet = {};
+  for (var t = new Date(+first.slice(0, 4), +first.slice(5, 7) - 1, +first.slice(8, 10), 12); admDay(t) <= today; t = new Date(t.getTime() + 864e5)) {
+    var dk2 = admDay(t), set = days[dk2] || {};
+    daily.push([dk2, cnt(dk2), retOf(set, dk2)]);
+    var mon = admDay(new Date(t.getTime() - ((t.getDay() + 6) % 7) * 864e5)); // 월요일 시작 주
+    if (mon !== wk) { if (wk) weekly.push([wk, Object.keys(wkSet).length, retOf(wkSet, wk)]); wk = mon; wkSet = {}; }
+    Object.keys(set).forEach(function (v) { wkSet[v] = 1; });
+  }
+  if (wk) weekly.push([wk, Object.keys(wkSet).length, retOf(wkSet, wk)]);
+  var multi = {}; Object.keys(days).forEach(function (k) { Object.keys(days[k]).forEach(function (v) { if (firstSeen[v]) multi[v] = (multi[v] || 0) + 1; }); });
+  var returners = Object.keys(multi).filter(function (v) { return multi[v] > 1; }).length;
   var top = Object.keys(carsToday).map(function (k) { return [k, carsToday[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 5);
   var rv = admReviews(), ib = admInbox();
   return {
     today: cnt(today), yesterday: cnt(yest), total: total, devices: Object.keys(devices).length, since: first,
-    last7: last7, top: top,
+    last7: last7, top: top, daily: daily.slice(-180), weekly: weekly.slice(-30), returners: returners,
     pending: rv.filter(function (x) { return x.st === ''; }).length,
     newReviewsToday: rv.filter(function (x) { return x.day === today; }).length,
     inbox: ib.filter(function (x) { return !x.done; }).length,
@@ -254,29 +271,64 @@ function admConfigPublic() {
 
 
 // ---------------------------------------------------------------- 차 MBTI '둘이 같이' 결과 우편함 (11/24)
-// 링크로 같이 할 때 상대의 결과(유형·축 %)만 잠깐 맡아 둡니다. 이름은 받지 않고, 7일 지나면 지웁니다.
+// 링크로 같이 할 때 상대의 결과(유형·축 %·답별 취향 점수)만 잠깐 맡아 둡니다. 이름은 받지 않고, 7일 지나면 지웁니다.
 var DUO_TAB = 'duo';
 var DUO_TYPES = /^[EI][SN][TF][JP]$/;
 function duoSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(); var sh = ss.getSheetByName(DUO_TAB);
-  if (!sh) { sh = ss.insertSheet(DUO_TAB); sh.appendRow(['time', 'room', 'tb', 'pb']); }
+  if (!sh) { sh = ss.insertSheet(DUO_TAB); sh.appendRow(['time', 'room', 'tb', 'pb', 'vb']); }
   return sh;
 }
 function duoRoomOk(room) { return typeof room === 'string' && /^[a-z0-9]{6,10}$/.test(room); }
 function duoRead(room) {
   if (!duoRoomOk(room)) return { ok: false };
   var v = duoSheet().getDataRange().getValues();
-  for (var i = v.length - 1; i >= 1; i--) if (String(v[i][1]) === room) return { ok: true, tb: String(v[i][2]), pb: String(v[i][3]).split('.').map(Number) };
+  for (var i = v.length - 1; i >= 1; i--) if (String(v[i][1]) === room) return { ok: true, tb: String(v[i][2]), pb: String(v[i][3]).split('.').map(Number), vb: String(v[i][4] || '') };
   return { ok: true, tb: '' };
 }
 function duoWrite(b) {
   if (!duoRoomOk(b.room) || !DUO_TYPES.test(String(b.tb || '')) || !Array.isArray(b.pb) || b.pb.length !== 4) return { ok: false };
   var pb = b.pb.map(function (x) { x = Math.round(Number(x)); return isNaN(x) ? 50 : Math.max(0, Math.min(100, x)); });
+  var vb = String(b.vb || ''); if (!/^-?\d+(\.-?\d+){7}$/.test(vb) || vb.length > 60) vb = ''; // 12/01: 답별 취향 점수(8칸, ×10 정수) — 없거나 이상하면 빈칸
   var lock = LockService.getScriptLock(); lock.waitLock(5000);
   try {
     var sh = duoSheet(), v = sh.getDataRange().getValues(), cut = Date.now() - 7 * 864e5;
     for (var i = v.length - 1; i >= 1; i--) { var t = v[i][0] instanceof Date ? v[i][0].getTime() : Number(v[i][0]); if (String(v[i][1]) === b.room) return { ok: true, dup: true }; if (t && t < cut) sh.deleteRow(i + 1); }
-    sh.appendRow([new Date(), b.room, b.tb, pb.join('.')]);
+    sh.appendRow([new Date(), b.room, b.tb, pb.join('.'), vb]);
     return { ok: true };
   } finally { lock.releaseLock(); }
 }
+
+// ---------------------------------------------------------------- 한줄평 인스타 소개 동의 (11/28)
+// 앱 작성 창의 "인스타 '오너 한줄평'에 소개해도 좋아요" 체크. 체크한 평만 이 탭에 한 줄씩 쌓임
+var RV_IG_TAB = '인스타동의';
+function rvIgSave(b) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(RV_IG_TAB);
+  if (!sh) { sh = ss.insertSheet(RV_IG_TAB); sh.appendRow(['time', 'id', 'car', 'star', 'own', 'good', 'bad', 'msg']); }
+  var cut = function (v, n) { return String(v == null ? '' : v).slice(0, n); };
+  sh.appendRow([new Date(), cut(b.id, 20), cut(b.name, 60), Number(b.star) || 0, cut(b.own, 20), cut(b.good, 80), cut(b.bad, 80), cut(b.msg, 100)]);
+}
+
+// ---------------------------------------------------------------- 포스터 소개 동의 (12/2)
+// 오락실 '내 차 주연작'에서 "이 포스터를 인스타·앱에 소개해도 좋아요"에 체크한 사람의 완성 포스터 1장만 옴.
+// 이미지는 드라이브 폴더 '카스쿼드_포스터'에 저장(비공개), 시트 '포스터' 탭에 한 줄씩. 공개는 운영자가 직접 확인한 뒤에만.
+var PT_TAB = '포스터', PT_DIR = '카스쿼드_포스터';
+function ptFolder() { var it = DriveApp.getFoldersByName(PT_DIR); return it.hasNext() ? it.next() : DriveApp.createFolder(PT_DIR); }
+function ptFile(dataUrl, name) {
+  var m = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(String(dataUrl || ''));
+  if (!m || m[1].length > 3000000) return '';
+  var blob = Utilities.newBlob(Utilities.base64Decode(m[1]), 'image/jpeg', name);
+  return ptFolder().createFile(blob).getUrl();
+}
+function ptSave(b) {
+  var cut = function (v, n) { return String(v == null ? '' : v).slice(0, n); };
+  var stamp = Utilities.formatDate(new Date(), admTz(), 'yyyyMMdd_HHmmss'), id = cut(b.id, 20).replace(/[^a-zA-Z0-9_-]/g, '');
+  var img = ptFile(b.img, 'poster_' + id + '_' + stamp + '.jpg');
+  if (!img) return { ok: false };
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(PT_TAB);
+  if (!sh) { sh = ss.insertSheet(PT_TAB); sh.appendRow(['time', 'id', 'style', 'title', 'poster', 'status']); }
+  sh.appendRow([new Date(), id, cut(b.st, 20), cut(b.title, 20), img, '대기']);
+  return { ok: true };
+}
+// 드라이브 권한 허락용: 편집기에서 한 번 실행(폴더만 만들고 끝)
+function ptSetup() { return ptFolder().getName(); }

@@ -26,6 +26,10 @@ h3{margin:0 0 10px;font-size:15px;font-weight:700;display:flex;align-items:cente
 .kpi .card{margin:0}.kpi p{margin:0;font-size:13px;color:var(--sub)}.kpi b{display:block;font-weight:700;font-size:34px;line-height:1.1;letter-spacing:-.02em;margin-top:4px}.kpi small{font-size:12px;font-weight:600;color:var(--sub)}.up{color:#1f9a55!important}.dn{color:var(--r)!important}
 .chart{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:6px}.chart div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
 .chart i{display:block;width:100%;min-height:2px;border-radius:6px 6px 2px 2px;background:#d9d3c4}.chart div:last-child i{background:var(--gold)}.chart s{text-decoration:none;font-size:11px;color:var(--sub)}.chart u{text-decoration:none;font-size:11px;font-weight:700}
+.vsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.vsum div{background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center}.vsum b{display:block;font-size:19px;line-height:1.2}.vsum span{font-size:11px;color:var(--sub)}
+.vscroll.wide{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;margin:0 -4px;padding:0 4px 4px}.vscroll.wide .vchart{width:max-content;min-width:100%}.vscroll.wide .vchart div{flex:none;width:30px}.vscroll.wk .vchart div{width:44px}
+.vchart{gap:5px}.vchart em{display:flex;flex-direction:column;width:100%;min-height:2px;border-radius:6px 6px 2px 2px;overflow:hidden}.vchart em i{border-radius:0;min-height:0;background:#d9d3c4}.vchart em i.ret,.vchart div:last-child em i.ret{background:var(--g)}.vchart div:last-child em i{background:var(--gold)}.vchart .now s{font-weight:700;color:var(--ink)}.vchart s{white-space:nowrap}
+.vleg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:#d9d3c4;margin:0 4px 0 8px;vertical-align:-1px}.vleg i.ret{background:var(--g);margin-left:0}
 ol.top5{margin:0;padding:0;list-style:none}ol.top5 li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}ol.top5 li:first-child{border-top:0}
 ol.top5 .n{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;flex:none}ol.top5 small{margin-left:auto;color:var(--sub);flex:none}
 .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mini button{border:0;background:var(--bg);border-radius:12px;padding:10px 4px;text-align:center}.mini b{display:block;font-size:20px}.mini span{font-size:12px;color:var(--sub)}
@@ -97,7 +101,7 @@ input,textarea{width:100%;border:1px solid var(--line);border-radius:12px;paddin
   const COLORS = ['#e2554c', '#e5a443', '#c8d758', '#45d37f', '#e3b448'];
 
   let key = ls.get(KEY_LS) || '';
-  let S = { tab: 'home', dash: null, reviews: null, inbox: null, config: null, rvFilter: '', cars: null };
+  let S = { tab: 'home', dash: null, reviews: null, inbox: null, config: null, rvFilter: '', cars: null, range: ['d7', 'd30', 'wk'].includes(ls.get('carsquad_admin_range')) ? ls.get('carsquad_admin_range') : 'd7' };
 
   // ---------------------------------------------------------------- 서버
   async function call(op, extra) {
@@ -163,10 +167,7 @@ input,textarea{width:100%;border:1px solid var(--line);border-radius:12px;paddin
     const diff = d.today - d.yesterday; c1.appendChild(el('small', diff > 0 ? 'up' : diff < 0 ? 'dn' : '', diff === 0 ? '어제와 같아요' : `어제보다 ${diff > 0 ? '+' : ''}${diff}`));
     const c2 = k.appendChild(el('div', 'card')); c2.appendChild(el('p', null, '총 방문자')); c2.appendChild(el('b', null, fmt(d.total)));
     c2.appendChild(el('small', null, `${+d.since.slice(5, 7)}월 ${+d.since.slice(8, 10)}일부터`));
-    const ch = m.appendChild(el('div', 'card')); const h = ch.appendChild(el('h3', null, '최근 7일 방문자')); h.appendChild(el('span', null, '1인 1일 1회'));
-    const g = ch.appendChild(el('div', 'chart')); const mx = Math.max(1, ...d.last7.map((x) => x[1]));
-    d.last7.forEach(([day, n], i) => { const c = g.appendChild(el('div')); c.appendChild(el('u', null, String(n))); const bar = c.appendChild(el('i')); bar.style.height = Math.round(n / mx * 86) + '%'; c.appendChild(el('s', null, i === d.last7.length - 1 ? '오늘' : String(+day.slice(8)))); });
-    ch.appendChild(el('p', 'note', `서로 다른 기기 ${fmt(d.devices)}대 · 총 방문자는 날마다 센 사람 수를 더한 값이에요`));
+    drawVisits(m, d);
     const tp = m.appendChild(el('div', 'card')); const h2 = tp.appendChild(el('h3', null, '오늘 많이 본 선수')); h2.appendChild(el('span', null, '조회 수'));
     const ol = tp.appendChild(el('ol', 'top5'));
     (d.top || []).forEach(([id, n], i) => { const li = ol.appendChild(el('li')); const s = li.appendChild(el('span', 'n', String(i + 1))); s.style.background = COLORS[i]; if (i === 2 || i === 4) s.style.color = '#15181e'; li.appendChild(el('span', null, carName(id))); li.appendChild(el('small', null, n + '회')); });
@@ -176,6 +177,45 @@ input,textarea{width:100%;border:1px solid var(--line);border-radius:12px;paddin
     [[d.newReviewsToday, '새 한줄평', 'rv'], [d.reportsToday, '오류 제보', 'inbox'], [d.questionsToday, '깡통봇 질문', 'inbox']].forEach(([n, t, to]) => { const b = mini.appendChild(btn('', null, () => { S.tab = to; render(); })); b.appendChild(el('b', null, fmt(n))); b.appendChild(el('span', null, t)); });
     m.appendChild(el('p', 'note', '이 기기에서 사이트를 봐도 방문자 수에 넣지 않아요. 같은 사람이 하루에 여러 번 와도 1명이에요.'));
     installCard(m);
+  }
+
+  // 방문자 그래프: 7일 / 30일(옆으로 넘김) / 주별(옆으로 넘김). 막대 위쪽 초록 = 재방문
+  function drawVisits(m, d) {
+    const has = Array.isArray(d.daily) && d.daily.length;
+    const daily = has ? d.daily : d.last7.map(([k, n]) => [k, n, 0]);
+    const ch = m.appendChild(el('div', 'card'));
+    const h = ch.appendChild(el('h3', null, '방문자')); h.appendChild(el('span', null, '1인 1일 1회'));
+    const seg = ch.appendChild(el('div', 'seg'));
+    [['d7', '7일'], ['d30', '30일'], ['wk', '주별']].forEach(([v, t]) => { const b = seg.appendChild(btn('', t, () => { S.range = v; ls.set('carsquad_admin_range', v); render(); })); b.setAttribute('aria-pressed', S.range === v); });
+    let rows, label;
+    if (S.range === 'wk' && has) {
+      rows = d.weekly || [];
+      label = (k, last) => last ? '이번 주' : `${+k.slice(5, 7)}/${+k.slice(8)}`;
+    } else {
+      const want = S.range === 'd30' ? 30 : 7;
+      rows = daily.slice(-want);
+      label = (k, last) => last ? '오늘' : (+k.slice(8) === 1 || k === rows[0][0] ? `${+k.slice(5, 7)}/${+k.slice(8)}` : String(+k.slice(8)));
+    }
+    const sum = rows.reduce((a, r) => a + r[1], 0), ret = rows.reduce((a, r) => a + (r[2] || 0), 0);
+    const sm = ch.appendChild(el('div', 'vsum'));
+    [[fmt(sum), S.range === 'wk' ? '주별 방문 합계' : '이 기간 방문'], [has ? fmt(ret) : '-', '그중 재방문'], [has && sum ? Math.round(ret / sum * 100) + '%' : '-', '재방문 비율']].forEach(([b, t]) => { const x = sm.appendChild(el('div')); x.appendChild(el('b', null, b)); x.appendChild(el('span', null, t)); });
+    const wide = S.range !== 'd7';
+    const sc = ch.appendChild(el('div', 'vscroll' + (wide ? ' wide' : '') + (S.range === 'wk' ? ' wk' : '')));
+    const g = sc.appendChild(el('div', 'chart vchart')); const mx = Math.max(1, ...rows.map((x) => x[1]));
+    rows.forEach(([k, n, r], i) => {
+      const last = i === rows.length - 1;
+      const c = g.appendChild(el('div', last ? 'now' : null)); c.title = `${k} 방문 ${n}명 · 재방문 ${r || 0}명`;
+      c.appendChild(el('u', null, String(n)));
+      const stack = c.appendChild(el('em')); stack.style.height = Math.round(n / mx * 86) + '%';
+      if (r) { const top = stack.appendChild(el('i', 'ret')); top.style.flex = String(r); }
+      const bot = stack.appendChild(el('i')); bot.style.flex = String(Math.max(n - (r || 0), n ? 0 : 1));
+      c.appendChild(el('s', null, label(k, last)));
+    });
+    if (wide) requestAnimationFrame(() => { sc.scrollLeft = sc.scrollWidth; });
+    const lg = ch.appendChild(el('p', 'note vleg')); lg.innerHTML = '<i class="ret"></i>재방문 <i></i>처음 온 사람' + (wide ? ' · 왼쪽으로 밀면 지난 기록' : '');
+    ch.appendChild(el('p', 'note', has
+      ? `서로 다른 기기 ${fmt(d.devices)}대 중 두 번 이상 온 기기 ${fmt(d.returners)}대 · 재방문은 다른 날 다시 온 기기예요`
+      : '재방문·30일·주별을 보려면 Apps Script에 새 admin.gs를 붙여 넣고 새 버전으로 배포해 주세요'));
   }
 
   function drawReviews(m) {
@@ -361,7 +401,7 @@ input,textarea{width:100%;border:1px solid var(--line);border-radius:12px;paddin
         { row: 4, stamp: '4', when: '11/19 21:05', kind: 'question', name: '깡통봇 질문', kinds: '깡통봇 질문', msg: '아반떼 N이랑 골프 GTI 중에 뭐가 유지비 덜 들어?', src: '', contact: '', page: '', done: '' }]
     });
     const wait = (v) => new Promise((res) => setTimeout(() => res(Object.assign({ ok: true }, v)), 120));
-    if (op === 'dash') return wait({ today: 27, yesterday: 19, total: 1284, devices: 702, since: '2026-11-02', last7: [['2026-11-14', 12], ['2026-11-15', 15], ['2026-11-16', 22], ['2026-11-17', 31], ['2026-11-18', 24], ['2026-11-19', 19], ['2026-11-20', 27]], top: [['dom1', 14], ['dom2', 11], ['dom3', 9], ['dom4', 7], ['dom5', 6]], pending: 2, newReviewsToday: 2, inbox: 2, reportsToday: 1, questionsToday: 1, at: '11/20 07:12' });
+    if (op === 'dash') return wait({ today: 27, yesterday: 19, total: 1284, devices: 702, since: '2026-11-02', last7: [['2026-11-14', 12], ['2026-11-15', 15], ['2026-11-16', 22], ['2026-11-17', 31], ['2026-11-18', 24], ['2026-11-19', 19], ['2026-11-20', 27]], top: [['dom1', 14], ['dom2', 11], ['dom3', 9], ['dom4', 7], ['dom5', 6]], pending: 2, newReviewsToday: 2, inbox: 2, reportsToday: 1, questionsToday: 1, at: '11/20 07:12', daily: (() => { const o = []; for (let i = 0; i < 34; i++) { const t = new Date(2026, 10, 2 + i, 12), k = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`, n = 8 + ((i * 7) % 13) + Math.floor(i / 2); o.push([k, n, i ? Math.floor(n * (0.15 + (i % 5) * 0.06)) : 0]); } return o; })(), weekly: [['2026-10-27', 41, 0], ['2026-11-03', 96, 14], ['2026-11-10', 118, 25], ['2026-11-17', 131, 33], ['2026-11-24', 142, 41], ['2026-12-01', 109, 38]], returners: 166 });
     if (op === 'reviews') return wait({ items: D.reviews });
     if (op === 'inbox') return wait({ items: D.inbox });
     if (op === 'config_get') return wait({ config: D.config });
